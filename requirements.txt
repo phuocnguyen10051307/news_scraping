@@ -3,3 +3,8 @@ markdownify>=1.2,<2
 python-dotenv>=1.0,<2
 requests>=2.32.4,<3
 urllib3>=2.2,<3
+# SDK 2.33 supports the existing Python 3.10 environment and File Search.
+google-genai==2.33.0
+httpx>=0.28.1,<1
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

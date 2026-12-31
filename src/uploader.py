@@ -1,4 +1,6 @@
-"""Upload Markdown files to the configured vector store through the provider API.
+"""Compatibility exports. Upload processing now lives in src.services.ingestion."""
 
-Track remote file identifiers for updates and log file and chunk counts.
-"""
+from src.domain.ingestion import UploadCounts
+from src.services.ingestion import upload_documents
+
+__all__ = ["UploadCounts", "upload_documents"]

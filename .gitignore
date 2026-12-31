@@ -19,6 +19,11 @@ dist/
 data/articles/*
 !data/articles/.gitkeep
 data/manifest.json
+data/upload-state.json
+data/ai-resources.json
+data/assistant-last-response.json
+data/.sync.lock
+data/.*.tmp
 data/scrape-index.json
 data/articles/*.tmp
 *.log
