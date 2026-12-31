@@ -35,6 +35,13 @@ def atomic_text(path: Path, content: str) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+        # Persist the rename on Linux/Docker; Windows has no directory fsync.
+        if os.name != "nt":
+            descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
     finally:
         if temporary is not None:
             Path(temporary).unlink(missing_ok=True)

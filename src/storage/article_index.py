@@ -9,18 +9,37 @@ from urllib.parse import urlsplit
 from src.core.errors import SyncError
 from src.domain.articles import UploadDocument
 from src.storage.json_files import read_json
+from src.storage.state import SyncState
 
 logger = logging.getLogger(__name__)
 
 
-def read_upload_index(data_dir: Path) -> tuple[list[UploadDocument], int]:
+def read_upload_index(
+    data_dir: Path, state: SyncState | None = None, store_id: str | None = None,
+) -> tuple[list[UploadDocument], int]:
     root = data_dir.resolve()
     index = read_json(root / "scrape-index.json", {})
     entries = index.get("articles")
-    if index.get("schema_version") != 1 or not isinstance(entries, dict) or not entries:
-        raise SyncError("scrape-index.json must be a nonempty schema_version=1 article index")
+    if index.get("schema_version") != 1 or not isinstance(entries, dict):
+        raise SyncError("scrape-index.json must be a schema_version=1 article index")
+    errors = index.get("errors", {})
+    source_errors = index.get("source_errors", [])
+    if not isinstance(errors, dict) or not isinstance(source_errors, list):
+        raise SyncError("Invalid scrape failure records in scrape-index.json")
     documents = []
-    failed = 0
+    failed = len(errors) + len(source_errors)
+    for article_id, error in errors.items():
+        if state is not None and store_id is not None and re.fullmatch(r"[1-9][0-9]*", article_id):
+            source_url = error.get("url", "") if isinstance(error, dict) else ""
+            state.record_attempt(article_id, store_id, source_url, "failed", "Article normalization failed")
+    crawl = index.get("crawl")
+    empty_change_window = (
+        isinstance(crawl, dict) and crawl.get("mode") == "incremental"
+        and isinstance(crawl.get("cycle_id"), str) and isinstance(crawl.get("complete"), bool)
+    )
+    if not entries and not failed and not empty_change_window:
+        failed = 1
+        logger.error("Scrape inventory is empty; run scrape before uploading")
     for article_id, record in entries.items():
         # Do not echo untrusted paths, article bodies, or arbitrary metadata into logs.
         if not re.fullmatch(r"[1-9][0-9]*", article_id):
@@ -61,4 +80,7 @@ def read_upload_index(data_dir: Path) -> tuple[list[UploadDocument], int]:
             # Only controlled error messages are printed, never raw OS exceptions.
             reason = str(exc) if isinstance(exc, SyncError) else type(exc).__name__
             logger.error("Article id=%s validation failed: %s", article_id, reason)
+            if state is not None and store_id is not None:
+                source_url = record.get("url", "") if isinstance(record, dict) else ""
+                state.record_attempt(article_id, store_id, source_url, "failed", reason)
     return documents, failed

@@ -8,6 +8,7 @@ from src.core.errors import ScrapeError, SyncError
 from src.core.logging import configure_logging
 from src.entrypoints.cli_output import print_answer
 from src.services.scraping import scrape_articles
+from src.storage.state import sync_lock
 
 logger = logging.getLogger(__name__)
 AI_COMMANDS = ("upload", "create-store", "configure-assistant", "ask")
@@ -15,12 +16,24 @@ SAMPLE_QUESTION = "How do I add a YouTube video?"
 
 
 def run_scraper() -> int:
-    try:
-        scrape_articles(load_settings())
-        return 0
-    except (OSError, ValueError, ScrapeError) as exc:
-        logger.error("Scrape failed: %s", exc)
-        return 1
+    settings = load_settings()
+    with sync_lock(settings.data_dir):
+        result = scrape_articles(settings)
+    return 0 if result["completed"] else 1
+
+
+def run_pipeline() -> int:
+    from src.services.knowledge import build_knowledge_service
+
+    # Validate both sets of environment settings before any collection begins.
+    scrape_settings = load_settings()
+    service = build_knowledge_service()
+    summary = service.sync(scrape_settings)
+    logger.info(
+        "Run summary: added=%d updated=%d skipped=%d failed=%d completed=%s discovery_pending=%s",
+        summary.added, summary.updated, summary.skipped, summary.failed, summary.completed, summary.discovery_pending,
+    )
+    return 0 if summary.completed else 1
 
 
 def run_ai(command: str, question: str = SAMPLE_QUESTION) -> int:
@@ -44,7 +57,8 @@ def run_ai(command: str, question: str = SAMPLE_QUESTION) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Zendesk Markdown ingestion and Gemini OptiBot")
     commands = parser.add_subparsers(dest="command")
-    commands.add_parser("scrape", help="Scrape only (also the default with no arguments)")
+    commands.add_parser("sync", help="Run one complete scrape-and-sync pass (default)")
+    commands.add_parser("scrape", help="Scrape and normalize only; no AI credentials required")
     commands.add_parser("upload", help="Upload indexed Markdown to the configured Gemini store")
     commands.add_parser("create-store", help="Explicitly create/recover a Gemini File Search store")
     commands.add_parser("configure-assistant", help="Save OptiBot prompt/model/file_search configuration")
@@ -56,20 +70,22 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     configure_logging()
     args = build_parser().parse_args()
-    if args.command in {None, "scrape"}:
-        return run_scraper()
     try:
+        if args.command in {None, "sync"}:
+            return run_pipeline()
+        if args.command == "scrape":
+            return run_scraper()
         return run_ai(args.command, getattr(args, "question", SAMPLE_QUESTION))
-    except SyncError as exc:
-        logger.error("AI command failed: %s", exc)
+    except (SyncError, ScrapeError) as exc:
+        logger.error("Run incomplete: %s", exc)
     except ImportError:
-        logger.error("AI dependencies unavailable; use Python 3.10+ and install requirements.txt successfully first")
+        logger.error("Dependencies unavailable; use Python 3.10+ and install requirements.txt successfully first")
     except KeyboardInterrupt:
         logger.warning("Interrupted; durable state retained. Retry the same command to resume")
         return 130
+    except ValueError as exc:
+        # Configuration messages contain names/constraints, never credential values.
+        logger.error("Invalid configuration: %s", exc)
     except Exception as exc:
-        if isinstance(exc, ValueError) and str(exc).startswith(("AI_", "API_KEY")):
-            logger.error("AI configuration error: %s", exc)
-        else:
-            logger.error("AI command stopped (%s); local state retained; no raw exception logged", type(exc).__name__)
+        logger.error("Run incomplete (%s); check configuration and preserve local state", type(exc).__name__)
     return 1

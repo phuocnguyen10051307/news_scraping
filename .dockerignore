@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.sample
+!.env.example
 .venv
 venv
 __pycache__
@@ -9,3 +10,12 @@ __pycache__
 data
 screenshots
 *.log
+.aws
+.codex
+.agents
+.pytest_cache
+.mypy_cache
+.ruff_cache
+build
+dist
+*.egg-info

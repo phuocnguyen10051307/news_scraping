@@ -9,6 +9,10 @@ class ScrapeError(RuntimeError):
     """The source could not supply a complete, usable article inventory."""
 
 
+class CrawlCursorExpired(ScrapeError):
+    """Restart public pagination from the same lower bound, retaining inventory."""
+
+
 class ProviderRequestError(SyncError):
     """A redacted provider failure; code contains the upstream HTTP status."""
 

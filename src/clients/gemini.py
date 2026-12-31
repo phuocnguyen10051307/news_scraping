@@ -159,6 +159,15 @@ class GeminiAPI:
             operation, config=self.http_config(timeout),
         ), deadline=deadline)
 
+    def delete_document(self, name: str, deadline: float) -> None:
+        """Idempotent cleanup: a lost delete response is reconciled on retry."""
+        try:
+            self.request("delete document", lambda timeout: self.client.file_search_stores.documents.delete(
+                name=name, config={**self.http_config(timeout), "force": True},
+            ), deadline=deadline)
+        except RemoteNotFound:
+            pass
+
     def generate_answer(self, model: str, instruction: str, store_id: str, question: str) -> GeneratedAnswer:
         """Keep Gemini request construction and SDK response parsing in this adapter."""
         response = self.request("answer generation", lambda timeout: self.client.models.generate_content(

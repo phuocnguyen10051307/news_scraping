@@ -46,7 +46,7 @@ def ask_endpoint(body: AskRequest, service: KnowledgeService = Depends(get_knowl
 
 @router.post(
     "/upload", response_model=UploadResponse,
-    responses={**ERRORS, 207: {"model": UploadResponse, "description": "Some documents failed or changed versions are unsupported; preserve state and retry after resolving errors"}},
+    responses={**ERRORS, 207: {"model": UploadResponse, "description": "Article errors or unfinished discovery; preserve state and run sync to continue crawling"}},
     tags=["Documents"],
 )
 def upload_endpoint(response: Response, service: KnowledgeService = Depends(get_knowledge_service)) -> UploadResponse:

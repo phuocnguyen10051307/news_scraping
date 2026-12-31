@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.sample
+!.env.example
 
 # Python
 __pycache__/
@@ -25,7 +26,9 @@ data/assistant-last-response.json
 data/.sync.lock
 data/.*.tmp
 data/scrape-index.json
+data/crawl-state.json
 data/articles/*.tmp
+data/sync-payloads/
 *.log
 
 # Operating system files

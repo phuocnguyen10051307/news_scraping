@@ -4,7 +4,7 @@ Dự án chia theo trách nhiệm, với API HTTP và CLI dùng chung use case. 
 `__init__.py` chỉ mô tả gói, không tự dựng client, đọc key hoặc gọi mạng.
 
 ```text
-main.py                          Điểm vào CLI giữ nguyên
+main.py                          CLI; mặc định chạy một lượt scrape + sync rồi thoát
 src/
   core/
     config.py                    Đọc/kiểm tra cấu hình, PROJECT_ROOT
@@ -14,6 +14,7 @@ src/
     articles.py                  Article, UploadDocument
     answers.py                   GeneratedAnswer, CitationContext
     ingestion.py                 UploadCounts, UploadSummary
+    crawling.py                  ArticlePage và timestamp UTC có timezone
   clients/
     zendesk.py                   HTTP Zendesk, retry và phân trang
     gemini.py                    Google SDK, timeout/retry, chuẩn hóa câu trả lời
@@ -21,15 +22,16 @@ src/
     markdown.py                  Làm sạch/chuyển nội dung, giữ Article URL
   storage/
     json_files.py                Đọc JSON, ghi UTF-8 nguyên tử và fsync
-    state.py                     Manifest, journal, resource IDs, process lock
+    state.py                     Bản thành công, trạng thái/lỗi, journal, payload, IDs và lock
     article_index.py             Chỉ lấy bài trong index, kiểm tra path/hash/URL
+    crawl_state.py               Watermark, cửa sổ discovery, inventory và vị trí tiếp tục
   services/
-    knowledge.py                 KnowledgeService: điều phối chung cho các điểm vào
-    scraping.py                  Scrape và lưu inventory
-    ingestion.py                 Upload/resume, đợi STATE_ACTIVE rồi commit
+    knowledge.py                 KnowledgeService: điều phối sync/upload và assistant
+    scraping.py                  Bootstrap/cập nhật theo watermark, checkpoint từng trang
+    ingestion.py                 Upload/resume, đợi STATE_ACTIVE, thay phiên bản rồi commit
     assistant.py                 Prompt nguyên văn, cấu hình và đối chiếu URL citation
     stores.py                    Chọn/ghi nhớ/tạo kho có journal
-    change_tracker.py            Chỗ dành cho thay phiên bản, chưa triển khai
+    change_tracker.py            Phân loại added/updated/skipped theo thành công của từng kho
   entrypoints/
     cli.py                       Tham số CLI, mã thoát
     cli_output.py                In câu trả lời cho CLI
@@ -61,8 +63,9 @@ Khi thêm tính năng:
   đã che thông tin nhạy cảm. Chuẩn hóa dữ liệu trả về trước khi dùng cho hỏi đáp.
 - Thêm biến môi trường: cập nhật `core/config.py`, `.env.sample` và README;
   chỉ đọc bằng các hàm load, không đưa key vào kiểu dữ liệu HTTP hoặc log.
-- Thay định dạng state: xử lý trong `storage`, cần kế hoạch migration giữ các bản
-  ghi thành công. Refactor hiện tại không đổi schema hoặc tên file state.
+- Thay định dạng state: xử lý trong `storage`, giữ các bản ghi thành công. Record
+  cũ không có `status` được coi là thành công; record mới chưa thành công dùng
+  hash/Document ID null. Không đổi tên manifest, journal hoặc resource file.
 - Thêm scheduled job sau này: gọi use case/service, giữ `DATA_DIR` bền vững và
   khóa ghi. Không gọi HTTP nội bộ chỉ để dùng lại nghiệp vụ.
 
@@ -70,21 +73,52 @@ Các module phẳng cũ trong `src/` giữ export tương thích, không chứa 
 Code mới import trực tiếp các gói đúng trách nhiệm; không thêm nghiệp vụ vào các
 file chuyển tiếp. Giữ chúng cho đến khi có đợt đổi import được kiểm tra riêng.
 
-Các lệnh cũ vẫn là giao diện được duy trì:
+Các lệnh CLI:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py sync
+.\.venv\Scripts\python.exe main.py scrape
 .\.venv\Scripts\python.exe main.py upload
 .\.venv\Scripts\python.exe main.py configure-assistant
 .\.venv\Scripts\python.exe main.py ask "How do I add a YouTube video?"
 .\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 3000
 ```
 
-HTTP giữ `/health`, `/status`, `/ask`, `/upload`, `/assistant/configure`, Swagger
-`/docs` và các trường JSON hiện có. Đường dẫn `.env`, `prompts/assistant.txt`,
-`DATA_DIR`, manifest, journal và resource IDs không đổi; không cần tạo kho hoặc
-upload lại chỉ vì đổi cấu trúc source. Không sửa prompt hay dữ liệu đã đồng bộ.
+`main.py` không tham số và `sync` chạy một lượt đầy đủ; `scrape` chỉ lấy/chuẩn hóa,
+`upload` chỉ dùng inventory/journal có sẵn. `KnowledgeService.sync()` giữ cùng
+một lock xuyên suốt lượt, kiểm tra kho trước khi crawl, rồi đồng bộ cả intent cũ
+không còn xuất hiện trong inventory mới. Không có scheduler hoặc vòng lặp nền.
 
-Theo quy tắc workspace, đợt tổ chức lại này chưa chạy test, kiểm tra import, server,
-scraper hay API AI. Bằng chứng CLI 30/30 và câu hỏi mẫu trước đây thuộc bản trước
-refactor; cần xác nhận lại sau refactor khi người dùng cho phép chạy kiểm tra.
+`CrawlState` giữ một cửa sổ discovery đang xử lý, gồm inventory tích lũy và trang
+tiếp theo. `scrape-index.json` là bản chiếu của checkpoint và được tái sinh trước
+upload nếu cần. Bootstrap áp dụng `ARTICLE_LIMIT`; những cửa sổ sau đọc từ
+watermark trừ khoảng đọc chồng, có ngân sách trang mỗi lần gọi. Watermark chỉ
+commit sau khi đọc xong và mọi phiên bản trong cửa sổ đồng bộ thành công.
+Hết ngân sách trang trả `discovery_pending=true`, `completed=false`; lần gọi
+`sync` tiếp theo đọc tiếp. `upload` chỉ đồng bộ phần đã có. Cửa sổ không có bài
+thay đổi được phép hoàn tất với 0 bài. Checkpoint gắn với nguồn/locale/kho;
+đổi scope dùng `DATA_DIR` riêng. Xem [quy tắc và khôi phục](incremental-crawling.md).
+
+HTTP giữ `/health`, `/status`, `/ask`, `/upload`, `/assistant/configure` và Swagger
+`/docs`. Response upload có thêm `added`, `updated`; giữ các trường cũ, với
+`changed_unsupported=0`. Assistant/status chỉ tính record có bản thành công,
+không tính những record mới đang pending/failed với hash và Document ID null.
+Response upload còn có `discovery_pending` để phân biệt backlog discovery với
+lỗi upload. HTTP 207 có thể xuất hiện khi hết ngân sách trang dù `failed=0`.
+
+Manifest lưu hash/Document ID thành công gần nhất cùng trạng thái và lỗi lần thử
+gần nhất. Journal giữ hash đang thử, payload bất biến, operation/token và cả ID
+bản cũ/mới khi thay phiên bản. Sau khi bản mới active và xác minh metadata,
+cleanup bản cũ rồi commit thành công; journal cho phép tiếp tục nếu bị ngắt
+giữa các bước. Remote upload/xóa không phải transaction nguyên tử; có thể tạm
+tồn tại hai phiên bản đến khi cleanup hoàn tất. Không suy luận xóa từ crawl thiếu.
+Đọc JSON và ghi atomic/fsync vẫn dùng chung trong `storage/json_files.py`.
+
+Docker dùng Python 3.12, chạy `python main.py` một lượt và dành `/app/data` cho
+volume. Phải giữ cả crawl checkpoint, manifest, journal, payload và resource IDs khi đổi container.
+Xem cấu hình, các giới hạn khôi phục journal cũ và lệnh vận hành trong
+[README](../README.md) và [.env.example](../.env.example).
+
+Theo yêu cầu workspace, đợt chỉnh sửa này chưa chạy test, kiểm tra import, server,
+scraper, API AI, trình duyệt tự động hoặc Docker build/run.

@@ -2,7 +2,8 @@
 
 import html
 import re
-from urllib.parse import unquote
+import unicodedata
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup, Tag
 from markdownify import MarkdownConverter
@@ -79,7 +80,9 @@ def remove_boilerplate(soup: BeautifulSoup) -> None:
 
 
 def article_to_markdown(article: Article) -> str:
-    soup = BeautifulSoup(article.body, "html.parser")
+    # Keep meaningful indentation and hard breaks; normalize Unicode and EOLs.
+    raw_body = unicodedata.normalize("NFC", article.body.replace("\r\n", "\n").replace("\r", "\n"))
+    soup = BeautifulSoup(raw_body, "html.parser")
     for element in soup.select(NOISE_SELECTORS):
         element.decompose()
     remove_boilerplate(soup)
@@ -116,14 +119,35 @@ def article_to_markdown(article: Article) -> str:
     body = converter.convert(str(soup)).strip()
     if not body:
         raise ValueError(f"Article {article.id} has no content after cleaning")
-    title = converter.convert(html.escape(article.title)).strip()
+    title = converter.convert(html.escape(" ".join(unicodedata.normalize("NFC", article.title).split()))).strip()
+    source_url = normalize_source_url(article.url)
 
     # Metadata-only timestamp changes should not alter the document hash.
     # Leave relative href/src values untouched, as required by the assignment.
-    return (
+    document = (
         f"# {title}\n\n"
-        f"Article URL: {article.url}\n"
+        f"Article URL: {source_url}\n"
         f"Article ID: {article.id}\n"
-        f"Locale: {article.locale}\n\n"
+        f"Locale: {article.locale.strip().lower()}\n\n"
         f"{body}\n"
     )
+    return unicodedata.normalize("NFC", document.replace("\r\n", "\n").replace("\r", "\n"))
+
+
+def normalize_source_url(value: str) -> str:
+    """Canonicalize the source link, preserving meaningful path/query data."""
+    value = unicodedata.normalize("NFC", value.strip())
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme not in {"http", "https"} or not parsed.hostname
+        or parsed.username is not None or parsed.password is not None
+        or any(character.isspace() for character in value)
+    ):
+        raise ValueError("Article source URL must be HTTP(S), without credentials or whitespace")
+    host = parsed.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
+    port = parsed.port
+    if port is not None and (parsed.scheme, port) not in {("http", 80), ("https", 443)}:
+        host += f":{port}"
+    return urlunsplit((parsed.scheme.lower(), host, parsed.path or "/", parsed.query, ""))

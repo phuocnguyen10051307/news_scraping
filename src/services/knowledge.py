@@ -7,15 +7,18 @@ Gemini client. Transport adapters never construct clients or edit JSON directly.
 import logging
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import Any
 
 from src.clients.gemini import GeminiAPI
-from src.core.config import AISettings, load_ai_settings
+from src.core.config import AISettings, Settings, load_ai_settings
 from src.domain.ingestion import UploadSummary
 from src.services.assistant import answer_question, configure_assistant
 from src.services.ingestion import upload_documents
+from src.services.scraping import scrape_articles
 from src.services.stores import create_store, remember_store, resolve_store
 from src.storage.article_index import read_upload_index
+from src.storage.crawl_state import CrawlState
 from src.storage.state import SyncState, sync_lock
 
 logger = logging.getLogger(__name__)
@@ -44,7 +47,10 @@ class KnowledgeService:
                 "provider": self.settings.provider,
                 "model": config.get("model", self.settings.model) if isinstance(config, dict) else self.settings.model,
                 "vector_store_id": name,
-                "synced_articles": sum(record["vector_store_id"] == name for record in state.manifest["articles"].values()),
+                "synced_articles": sum(
+                    record["vector_store_id"] == name and bool(record.get("remote_file_id"))
+                    for record in state.manifest["articles"].values()
+                ),
                 "pending_uploads": sum(
                     isinstance(record, dict) and record.get("vector_store_id") == name
                     for record in state.journal["articles"].values()
@@ -55,15 +61,41 @@ class KnowledgeService:
 
     def upload(self) -> UploadSummary:
         with self._session() as (state, name):
-            documents, failures = read_upload_index(self.settings.data_dir)
-            if not documents:
-                logger.error("Upload summary: successful=0 failed=%d skipped=0; no valid documents", failures)
-                return UploadSummary(name, 0, failures, 0, 0, False)
             with self.client_factory(self.settings) as api:
                 api.get_store(name)
                 remember_store(state, name)
-                counts = upload_documents(api, state, name, documents, failures)
-            return UploadSummary.from_counts(name, counts)
+                return self._upload_index(api, state, name)
+
+    def _upload_index(self, api: GeminiAPI, state: SyncState, name: str) -> UploadSummary:
+        checkpoint = CrawlState(self.settings.data_dir)
+        checkpoint.bind_store(name)
+        checkpoint.publish_index()
+        documents, failures = read_upload_index(self.settings.data_dir, state, name)
+        summary = UploadSummary.from_counts(name, upload_documents(api, state, name, documents, failures))
+        pending = checkpoint.cycle is not None and not checkpoint.cycle["complete"]
+        if pending:
+            logger.info("Discovery window is unfinished; keep watermark and run sync again to continue crawling")
+            return replace(summary, completed=False, discovery_pending=True)
+        if summary.completed:
+            checkpoint.finish(state, name)
+        return summary
+
+    def sync(self, scrape_settings: Settings) -> UploadSummary:
+        """One locked collection/normalization/synchronization pass, then return."""
+        if scrape_settings.data_dir.resolve() != self.settings.data_dir:
+            raise SyncError("Scraper and synchronization DATA_DIR must match")
+        # Resolve configuration/local state and verify the target before crawling.
+        with self._session() as (state, name):
+            checkpoint = CrawlState(self.settings.data_dir)
+            checkpoint.configure(scrape_settings)
+            with self.client_factory(self.settings) as api:
+                api.get_store(name)
+                checkpoint.bind_store(name)
+                remember_store(state, name)
+                scrape_articles(scrape_settings)
+                # A partial source failure is recorded in the index. Independent
+                # collected articles and pending uploads can still be completed.
+                return self._upload_index(api, state, name)
 
     def configure_assistant(self) -> dict[str, Any]:
         if not self.settings.model:

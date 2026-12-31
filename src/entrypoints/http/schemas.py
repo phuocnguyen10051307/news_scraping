@@ -58,6 +58,9 @@ class UploadResponse(BaseModel):
     skipped: int
     changed_unsupported: int
     completed: bool
+    added: int = 0
+    updated: int = 0
+    discovery_pending: bool = False
 
 
 class ConfigureResponse(BaseModel):

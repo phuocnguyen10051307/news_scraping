@@ -13,6 +13,8 @@ COPY main.py ./
 COPY src/ ./src/
 COPY prompts/ ./prompts/
 
-RUN mkdir -p /app/data/articles
+RUN mkdir -p /app/data/articles /app/data/sync-payloads
+
+VOLUME ["/app/data"]
 
 CMD ["python", "main.py"]

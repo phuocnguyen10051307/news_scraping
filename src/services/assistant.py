@@ -24,7 +24,8 @@ def _prompt(settings: AISettings) -> tuple[str, str]:
 
 
 def configure_assistant(settings: AISettings, state: SyncState, store_id: str) -> None:
-    if not any(record["vector_store_id"] == store_id for record in state.manifest["articles"].values()):
+    if not any(record["vector_store_id"] == store_id and record.get("remote_file_id")
+               for record in state.manifest["articles"].values()):
         raise SyncError("Upload at least one document successfully to this store before configuring OptiBot")
     text, digest = _prompt(settings)
     assistants = state.resources.setdefault("assistants", {})
@@ -60,7 +61,8 @@ def answer_question(
     if not isinstance(model, str) or not model:
         raise SyncError("Assistant model is missing; run configure-assistant again")
     records = [record for record in state.manifest["articles"].values()
-               if record["vector_store_id"] == store_id and record.get("provider") == "gemini"]
+               if record["vector_store_id"] == store_id and record.get("provider") == "gemini"
+               and record.get("remote_file_id")]
     if not records:
         raise SyncError("No successfully indexed Gemini documents are recorded for this store")
 

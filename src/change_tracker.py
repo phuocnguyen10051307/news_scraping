@@ -1,4 +1,5 @@
-"""Compatibility placeholder. Version replacement belongs in src.services.change_tracker.
+"""Compatibility export for article change classification."""
 
-This refactor does not implement version replacement or delete remote documents.
-"""
+from src.services.change_tracker import classify_article
+
+__all__ = ["classify_article"]
