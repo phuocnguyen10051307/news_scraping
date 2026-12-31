@@ -2,8 +2,8 @@
 
 Phương án hiện tại thay Render trả phí bằng workflow
 [daily-sync.yml](../.github/workflows/daily-sync.yml). Runner Ubuntu tiêu chuẩn
-chạy CLI `python main.py sync` một lượt, **07:30 mỗi ngày giờ Việt Nam**
-(`30 0 * * *` UTC), tránh thời điểm đầu giờ đông tải. Có nút Run workflow để
+chạy CLI `python main.py sync` một lượt, **15:30 mỗi ngày giờ Việt Nam**
+(`30 8 * * *` UTC), tránh thời điểm đầu giờ đông tải. Có nút Run workflow để
 chạy thủ công. Không chạy supervisor lâu dài, không cần worker/disk Render.
 
 Các lệnh dưới đây là hướng dẫn cho người vận hành, **chưa được thực thi trong

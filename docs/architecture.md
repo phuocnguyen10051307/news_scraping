@@ -14,7 +14,7 @@ gọi SDK, storage không biết HTTP; giao tiếp Gemini nằm ở client.
 | `src/converters/markdown.py` | Chuẩn hóa nội dung, giữ links/headings/code và Article URL |
 | `src/storage/` | Atomic JSON, inventory, watermark, manifest/journal/payload, OS locks |
 | `src/services/` | Crawl, phân loại hash, upload/resume/cleanup, assistant và store |
-| `.github/workflows/daily-sync.yml` | Lịch 07:30 Việt Nam/manual, một workflow writer, timeout |
+| `.github/workflows/daily-sync.yml` | Lịch 15:30 Việt Nam/manual, một workflow writer, timeout |
 | `scripts/actions_state.py` | Seed/restore/lưu snapshot mã hóa trên pipeline-state |
 | `requirements-actions.txt` | Thêm thư viện Fernet cho adapter triển khai; Docker/local CLI không cần |
 
@@ -63,7 +63,7 @@ mới chưa checkpoint lên GitHub; marker khiến pipeline dừng thay vì uplo
 với state cũ. Khôi phục thủ công phải đối soát remote trước.
 
 CLI timeout 20 phút, job tối đa 30 phút; step save còn thời gian chạy khi CLI
-lỗi/timeout mềm. Lịch 07:30 Việt Nam không đảm bảo chính xác hoặc catch-up nếu
+lỗi/timeout mềm. Lịch 15:30 Việt Nam không đảm bảo chính xác hoặc catch-up nếu
 GitHub bỏ lượt. Supervisor cũ `src/entrypoints/scheduler.py` và schedule-state
 được giữ để tương thích, không dùng trong workflow; render.yaml đã gỡ.
 

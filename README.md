@@ -39,7 +39,7 @@ chỉ là bản biên soạn; **chưa có screenshot nghiệm thu**.
 
 ## Daily job trên GitHub Actions
 
-[Workflow](.github/workflows/daily-sync.yml) chạy **07:30 mỗi ngày, giờ Việt Nam**,
+[Workflow](.github/workflows/daily-sync.yml) chạy **15:30 mỗi ngày, giờ Việt Nam**,
 hoặc bấm Run workflow. [Job logs và lịch sử chạy](https://github.com/phuocnguyen10051307/news_scraping/actions/workflows/daily-sync.yml).
 Runner tiêu chuẩn miễn phí cho repo public; repo private chịu quota tài khoản.
 Phí API Gemini tách riêng. Không cần worker/disk Render; cấu hình Render đã gỡ.

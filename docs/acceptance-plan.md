@@ -25,7 +25,7 @@ hoặc checkpoint đang dùng. Giữ nguyên `prompts/assistant.txt`.
 | Concurrency | Manual/schedule không ghi cùng lúc; update sai blob SHA bị từ chối |
 | State/key lỗi | Thiếu snapshot, sai key, schema hỏng hoặc khác store dừng trước sync |
 | Seed/restore | Seed không đè checkpoint; download không đè dữ liệu local; symlink/path lạ bị chặn |
-| Lịch thật | Event schedule lúc 07:30 giờ Việt Nam, ghi giờ thực tế nếu trễ; manual không thay bằng chứng |
+| Lịch thật | Event schedule lúc 15:30 giờ Việt Nam, ghi giờ thực tế nếu trễ; manual không thay bằng chứng |
 | Logs | Run URL thật, pipeline run ID, UTC, commit SHA, counters; không in key/token |
 | Citation | Configure/ask riêng: STOP, grounding_verified=true; review nguồn, screenshot thật theo đề |
 

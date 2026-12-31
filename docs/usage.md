@@ -256,7 +256,7 @@ và các record còn dở trong `runs/`, `scheduled-runs/`.
 
 ## Daily job GitHub Actions
 
-Cloud hiện dùng `.github/workflows/daily-sync.yml`, gọi CLI một lượt lúc 07:30
+Cloud hiện dùng `.github/workflows/daily-sync.yml`, gọi CLI một lượt lúc 15:30
 giờ Việt Nam, hoặc manual từ Actions. Trước khi bật repository variable
 `DAILY_SYNC_ENABLED=true`, tạo ba secrets và seed snapshot mã hóa từ DATA_DIR
 local theo [runbook](cloud-deployment.md). State lưu trên nhánh `pipeline-state`,

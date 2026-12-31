@@ -8,7 +8,7 @@ dùng cung cấp: không tests, build, launch/UI/workflow sau sửa.
 | --- | --- |
 | Phương án cloud | Chuyển từ Render trả phí sang GitHub Actions, runner Ubuntu tiêu chuẩn |
 | Render | Gỡ render.yaml; chưa thao tác tài khoản, không khẳng định dịch vụ/disk ngoài repo đã xóa |
-| Daily workflow | Đã viết lịch 07:30 Asia/Ho_Chi_Minh và manual trigger; schedule cần DAILY_SYNC_ENABLED=true |
+| Daily workflow | Đã viết lịch 15:30 Asia/Ho_Chi_Minh và manual trigger; schedule cần DAILY_SYNC_ENABLED=true |
 | Persistence | Đã viết snapshot Fernet trên pipeline-state, marker trước sync và chặn outcome chưa biết; chưa chạy |
 | Local state | Giữ nguyên data và Gemini store; chưa upload snapshot hoặc xác minh remote |
 | Secrets/quyền | Chưa tạo secrets/variables; chưa kiểm tra Contents write/rules của repo |
