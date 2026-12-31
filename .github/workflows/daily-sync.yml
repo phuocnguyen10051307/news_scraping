@@ -23,7 +23,6 @@ jobs:
     permissions:
       contents: write
     env:
-      DATA_DIR: ${{ runner.temp }}/article-sync-data
       AI_PROVIDER: gemini
       VECTOR_STORE_ID: ${{ secrets.VECTOR_STORE_ID }}
       ARTICLE_LIMIT: '30'
@@ -34,6 +33,9 @@ jobs:
       PYTHONUNBUFFERED: '1'
 
     steps:
+      - name: Set state directory on the runner
+        run: printf 'DATA_DIR=%s/article-sync-data\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
       - name: Check out source
         uses: actions/checkout@v7
         with:
