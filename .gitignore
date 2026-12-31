@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.sample
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated articles and local synchronization state
+data/articles/*
+!data/articles/.gitkeep
+data/manifest.json
+data/scrape-index.json
+data/articles/*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
