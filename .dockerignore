@@ -6,7 +6,6 @@ requirements-actions.txt
 .env
 .env.*
 !.env.sample
-!.env.example
 .venv
 venv
 __pycache__

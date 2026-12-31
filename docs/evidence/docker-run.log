@@ -1,0 +1,751 @@
+docker : {"timestamp": "2026-12-31T08:09:21.208396+00:00", "level": "INFO", 
+"logger": "src.entrypoints.cli", "run_id": 
+"fcbe2bc9282e49a1b37d6cade99566e3", "message": "Run started", "event": 
+"run_started", "command": "sync"}
+At line:1 char:1
++ docker run @dockerOptions news-scraping:docker-proof 2>&1 |
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"timestamp": "...mmand": "sync" 
+   }:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"timestamp": "2026-12-31T08:09:22.301386+00:00", "level": "INFO", "logger": 
+"src.clients.gemini", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "API 
+store=fileSearchStores/articleknowledge0e293ad9f68-hcpvfdgyv8wy 
+active_documents=None pending_documents=None failed_documents=None 
+size_bytes=None"}
+{"timestamp": "2026-12-31T08:09:22.350740+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Discovery started: mode=bootstrap since=None pages_already_read=0 
+max_pages_this_run=10"}
+{"timestamp": "2026-12-31T08:09:23.611949+00:00", "level": "INFO", "logger": 
+"src.clients.zendesk", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Priority article id=360051014713 title=How to Use YouTube with 
+OptiSigns"}
+{"timestamp": "2026-12-31T08:09:23.715774+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360051014713 
+hash=e0ad81668f7c47bfe197b45bdcaee540798b07d8c1da5d2d7adc647ee86bbe63"}
+{"timestamp": "2026-12-31T08:09:23.715945+00:00", "level": "INFO", "logger": 
+"src.clients.zendesk", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Priority article id=48626115821459 title=How to Use the YouTube 
+Dashboard App"}
+{"timestamp": "2026-12-31T08:09:23.754475+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=48626115821459 
+hash=f7ffca31f7aa3bc25ec88f21f6479d5147005789314cc9cad29b6153912a13b1"}
+{"timestamp": "2026-12-31T08:09:23.754639+00:00", "level": "INFO", "logger": 
+"src.clients.zendesk", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Priority article id=360060202914 title=How to use YouTube Channel 
+with OptiSigns"}
+{"timestamp": "2026-12-31T08:09:23.777522+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360060202914 
+hash=28793addcbf2e09a49507a5193772927442fac2072e8b9a84efbb9a0fffd0bc2"}
+{"timestamp": "2026-12-31T08:09:24.449913+00:00", "level": "INFO", "logger": 
+"src.clients.zendesk", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Fetched article page: records=100 in_window=100 
+boundary_reached=False"}
+{"timestamp": "2026-12-31T08:09:24.475204+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=59128338772755 
+hash=6230e4205708760dc719a6637e161242aab2149d727509584bad098581145764"}
+{"timestamp": "2026-12-31T08:09:24.532524+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=20062273670163 
+hash=023d713ddd9798126b9a1e655ce692f1a8f6ba0cd6c356eb8e984516882fd590"}
+{"timestamp": "2026-12-31T08:09:24.576976+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=18988049363859 
+hash=f547283744516e3deba34b602afaa0843a938827e022d756ae56e9aed5d17a5f"}
+{"timestamp": "2026-12-31T08:09:24.616078+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360016247974 
+hash=ccaf000af945e1f8c103eacc2fb7c61e59b8dd4c94ce185f5f8e033d157681cd"}
+{"timestamp": "2026-12-31T08:09:24.650607+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=33940834613139 
+hash=6a16750366dc09e1b9d1c9e379ee41fb859f29efec0bb4d5e69119b2a9518562"}
+{"timestamp": "2026-12-31T08:09:24.696272+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=40736654972563 
+hash=e9b1529dd88757c658a95cb3d5615977ac57a6ca8be9580c701df25b8d523246"}
+{"timestamp": "2026-12-31T08:09:24.736120+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=38062664690195 
+hash=a8af62ff56d5ac5d70a660fb63b1f0b92a1de31c272f7c7e4503f793417db026"}
+{"timestamp": "2026-12-31T08:09:24.784750+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360055486554 
+hash=4b6c6f4f433c29bcd9aabca7ff5b9342a272df3b802d3802acb22595e3f908e3"}
+{"timestamp": "2026-12-31T08:09:24.832924+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=35577511423635 
+hash=8286ad55c0e1211eb92807345f203542f46da0ed41690ff021f9fe6f04ff1234"}
+{"timestamp": "2026-12-31T08:09:24.878798+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360056090593 
+hash=c6dcf16eb00105b991a12573d147b58ca1cd411e9a7aebbd2276afe1c8791a24"}
+{"timestamp": "2026-12-31T08:09:24.932317+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=53497007807251 
+hash=dae50773002e18e2c6b4952ed5ebde5dc82bafd8759eb4006df3f8d01b227b3a"}
+{"timestamp": "2026-12-31T08:09:24.960461+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=59043702015891 
+hash=65ca4ac3e9d80683e8afa19c536d0848ae515c4ba2b5cdb961dccf9cc484e26c"}
+{"timestamp": "2026-12-31T08:09:24.994397+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=59043718910611 
+hash=dd22570d676f90915259741776219d5e4b8e0c31a723b6befed80a3ef212579a"}
+{"timestamp": "2026-12-31T08:09:25.061493+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=59043693139603 
+hash=380c30bf7680ae9525fda9cd6fabb550039d2250e2c288bc84ff8204123ad72f"}
+{"timestamp": "2026-12-31T08:09:25.089301+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=4414563863827 
+hash=c0cb03926e1153b7c88096c195cd4513f459feda8d56b7d6acd74c03679610eb"}
+{"timestamp": "2026-12-31T08:09:25.113260+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=4414563797139 
+hash=07d046d4faf9b431b846c2e887a2138dae85a35d76213e0b797a5ceb87fa8b98"}
+{"timestamp": "2026-12-31T08:09:25.181706+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360024859713 
+hash=6da2fcc01de090ef4f0090947c3ce4b467e11aebea6d100b5f86954b6043b907"}
+{"timestamp": "2026-12-31T08:09:25.254277+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=55447693635731 
+hash=17ce3410ca0df8a20f4a6d2273b0c06a54c31927236bbd77d71a6361ae95c0ce"}
+{"timestamp": "2026-12-31T08:09:25.313255+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=56493703696659 
+hash=3f1d84f5b462bd3d6ce717f5e4a7b37128036143e835c362742f449360aede8c"}
+{"timestamp": "2026-12-31T08:09:25.373967+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360048914673 
+hash=e0097327a821d076d5ebcdbd0876d43d9710f8f353e35def14f6aea98298cbd9"}
+{"timestamp": "2026-12-31T08:09:25.432987+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360016981853 
+hash=53a78e5902389f21022772aed95579d14155f6fcb6a0bed5ed144ef2a27b3dcd"}
+{"timestamp": "2026-12-31T08:09:25.476851+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360016374813 
+hash=1556bc0e609182b92a55eb5128f8fe475e60bfe8f79fce80f8f2a22eb9b1fd53"}
+{"timestamp": "2026-12-31T08:09:25.521659+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=1500000493782 
+hash=85cf9554e9321d196709c8a631fcf6cafd6631552b3704f0a6d7c07358db5b2d"}
+{"timestamp": "2026-12-31T08:09:25.575990+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=360037391854 
+hash=c1cc31a3c1c8687c927cdee4f07448a6a3b58f65da7c21a21e0dedd920570a90"}
+{"timestamp": "2026-12-31T08:09:25.607110+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=35626165056787 
+hash=88b766cff852fee4dc5ee26d1d3d7bcbeaeac24500979033ef6c7202f3bc84a3"}
+{"timestamp": "2026-12-31T08:09:25.642638+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=59039625496211 
+hash=ff37743cbefe47f4c85d6e0cc53512c18e00e0bb587207423b9e8671683e5117"}
+{"timestamp": "2026-12-31T08:09:25.666335+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Collected article id=4404616314515 
+hash=1a1629c72dc7faaebaed158f1c2049318ef57c3351f245ad0291f7c1fe8a41bb"}
+{"timestamp": "2026-12-31T08:09:25.722048+00:00", "level": "INFO", "logger": 
+"src.services.scraping", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Discovery summary: mode=bootstrap collected=30 pages_this_run=1 
+failed=0 discovery_pending=False"}
+{"timestamp": "2026-12-31T08:09:25.997363+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360051014713 classification=added"}
+{"timestamp": "2026-12-31T08:09:26.041749+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360051014713 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:09:36.374932+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360051014713 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:09:36.429560+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360051014713 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article360051014713e0ad8
+166-cex48pr57m55"}
+{"timestamp": "2026-12-31T08:09:36.429697+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360051014713 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:09:36.429861+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=48626115821459 classification=added"}
+{"timestamp": "2026-12-31T08:09:36.462906+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=48626115821459 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:09:46.605741+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=48626115821459 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:09:46.659353+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=48626115821459 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article48626115821459f
+7ffca-vrtilszhc0t5"}
+{"timestamp": "2026-12-31T08:09:46.659531+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=48626115821459 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:09:46.659589+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360060202914 classification=added"}
+{"timestamp": "2026-12-31T08:09:46.702310+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360060202914 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:09:56.954189+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360060202914 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:09:57.020285+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360060202914 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article36006020291428793
+add-uf41j446t970"}
+{"timestamp": "2026-12-31T08:09:57.020464+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360060202914 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:09:57.020526+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59128338772755 classification=added"}
+{"timestamp": "2026-12-31T08:09:57.065704+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59128338772755 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:06.404788+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59128338772755 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:06.435779+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59128338772755 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article591283387727556
+230e4-x2uy9fw27und"}
+{"timestamp": "2026-12-31T08:10:06.435948+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59128338772755 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:06.436009+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=20062273670163 classification=added"}
+{"timestamp": "2026-12-31T08:10:06.479962+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=20062273670163 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:16.765764+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=20062273670163 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:16.791691+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=20062273670163 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article200622736701630
+23d71-ciuljqov1i6o"}
+{"timestamp": "2026-12-31T08:10:16.791912+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=20062273670163 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:16.792011+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=18988049363859 classification=added"}
+{"timestamp": "2026-12-31T08:10:16.832988+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=18988049363859 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:26.216994+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=18988049363859 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:26.242701+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=18988049363859 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article18988049363859f
+54728-nvjnvq6s4xj3"}
+{"timestamp": "2026-12-31T08:10:26.242849+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=18988049363859 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:26.242911+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016247974 classification=added"}
+{"timestamp": "2026-12-31T08:10:26.286452+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016247974 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:36.559443+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016247974 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:36.590104+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016247974 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article360016247974ccaf0
+00a-alrw1g5gjzlz"}
+{"timestamp": "2026-12-31T08:10:36.590293+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016247974 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:36.590378+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=33940834613139 classification=added"}
+{"timestamp": "2026-12-31T08:10:36.634048+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=33940834613139 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:47.441062+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=33940834613139 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:47.465328+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=33940834613139 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article339408346131396
+a1675-tm6pzpmzxtdp"}
+{"timestamp": "2026-12-31T08:10:47.465479+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=33940834613139 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:47.465554+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=40736654972563 classification=added"}
+{"timestamp": "2026-12-31T08:10:47.509255+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=40736654972563 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:10:58.067726+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=40736654972563 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:10:58.104025+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=40736654972563 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article40736654972563e
+9b152-vbf985zbcyrh"}
+{"timestamp": "2026-12-31T08:10:58.104281+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=40736654972563 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:10:58.104403+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=38062664690195 classification=added"}
+{"timestamp": "2026-12-31T08:10:58.156005+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=38062664690195 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:08.850430+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=38062664690195 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:08.877166+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=38062664690195 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article38062664690195a
+8af62-gvyiw5yugdnh"}
+{"timestamp": "2026-12-31T08:11:08.877318+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=38062664690195 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:08.877380+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360055486554 classification=added"}
+{"timestamp": "2026-12-31T08:11:08.916304+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360055486554 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:19.015105+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360055486554 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:19.076217+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360055486554 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article3600554865544b6c6
+f4f-3ll72bik37no"}
+{"timestamp": "2026-12-31T08:11:19.076608+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360055486554 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:19.076795+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35577511423635 classification=added"}
+{"timestamp": "2026-12-31T08:11:19.109325+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35577511423635 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:28.925108+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35577511423635 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:28.954482+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35577511423635 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article355775114236358
+286ad-ivs6tacxf3um"}
+{"timestamp": "2026-12-31T08:11:28.954631+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35577511423635 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:28.954705+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360056090593 classification=added"}
+{"timestamp": "2026-12-31T08:11:29.004715+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360056090593 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:38.383698+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360056090593 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:38.419071+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360056090593 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article360056090593c6dcf
+16e-1w1bsuyeg12c"}
+{"timestamp": "2026-12-31T08:11:38.419235+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360056090593 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:38.419310+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=53497007807251 classification=added"}
+{"timestamp": "2026-12-31T08:11:38.454638+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=53497007807251 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:47.785089+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=53497007807251 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:47.810170+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=53497007807251 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article53497007807251d
+ae507-lvwk16lxt4yr"}
+{"timestamp": "2026-12-31T08:11:47.810319+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=53497007807251 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:47.810384+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043702015891 classification=added"}
+{"timestamp": "2026-12-31T08:11:47.848091+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043702015891 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:11:58.212114+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043702015891 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:11:58.246429+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043702015891 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article590437020158916
+5ca4a-pflof5n3jvju"}
+{"timestamp": "2026-12-31T08:11:58.246592+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043702015891 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:11:58.246667+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043718910611 classification=added"}
+{"timestamp": "2026-12-31T08:11:58.290273+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043718910611 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:12:11.590478+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043718910611 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:12:11.620798+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043718910611 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article59043718910611d
+d2257-55aj4u7deqxf"}
+{"timestamp": "2026-12-31T08:12:11.620949+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043718910611 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:12:11.621013+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043693139603 classification=added"}
+{"timestamp": "2026-12-31T08:12:11.664861+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043693139603 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:12:21.146980+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043693139603 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:12:21.202912+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043693139603 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article590436931396033
+80c30-zd5lh99ilqw7"}
+{"timestamp": "2026-12-31T08:12:21.203118+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59043693139603 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:12:21.203218+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563863827 classification=added"}
+{"timestamp": "2026-12-31T08:12:21.246578+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563863827 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:12:31.409811+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563863827 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:12:31.440523+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563863827 synchronized remote_file_id=fileSearchSto
+res/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article4414563863827c0c
+b039-a70p80qrf4tx"}
+{"timestamp": "2026-12-31T08:12:31.440866+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563863827 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:12:31.440998+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563797139 classification=added"}
+{"timestamp": "2026-12-31T08:12:31.480749+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563797139 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:12:42.027098+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563797139 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:12:42.099511+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563797139 synchronized remote_file_id=fileSearchSto
+res/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article441456379713907d
+046d-z43vp6anzbx0"}
+{"timestamp": "2026-12-31T08:12:42.099670+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4414563797139 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:12:42.099735+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360024859713 classification=added"}
+{"timestamp": "2026-12-31T08:12:42.140769+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360024859713 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:12:52.126409+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360024859713 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:12:52.157329+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360024859713 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article3600248597136da2f
+cc0-7hv467n2s8m0"}
+{"timestamp": "2026-12-31T08:12:52.157665+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360024859713 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:12:52.157834+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=55447693635731 classification=added"}
+{"timestamp": "2026-12-31T08:12:52.199703+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=55447693635731 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:03.061791+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=55447693635731 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:03.112948+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=55447693635731 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article554476936357311
+7ce34-uja8wg8fjkhg"}
+{"timestamp": "2026-12-31T08:13:03.113089+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=55447693635731 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:03.113149+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=56493703696659 classification=added"}
+{"timestamp": "2026-12-31T08:13:03.157551+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=56493703696659 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:13.244984+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=56493703696659 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:13.271308+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=56493703696659 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article564937036966593
+f1d84-5a5a7x36ztaa"}
+{"timestamp": "2026-12-31T08:13:13.271451+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=56493703696659 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:13.271527+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360048914673 classification=added"}
+{"timestamp": "2026-12-31T08:13:13.312839+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360048914673 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:23.593050+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360048914673 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:23.626546+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360048914673 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article360048914673e0097
+327-k2xs9yjl82rf"}
+{"timestamp": "2026-12-31T08:13:23.626731+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360048914673 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:23.626827+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016981853 classification=added"}
+{"timestamp": "2026-12-31T08:13:23.667552+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016981853 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:33.079517+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016981853 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:33.122830+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016981853 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article36001698185353a78
+e59-9p0pm3n3wrut"}
+{"timestamp": "2026-12-31T08:13:33.122967+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016981853 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:33.123027+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016374813 classification=added"}
+{"timestamp": "2026-12-31T08:13:33.160207+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016374813 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:43.362241+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016374813 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:43.392371+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016374813 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article3600163748131556b
+c0e-xwpib8fyexdk"}
+{"timestamp": "2026-12-31T08:13:43.392592+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360016374813 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:43.392710+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=1500000493782 classification=added"}
+{"timestamp": "2026-12-31T08:13:43.432967+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=1500000493782 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:13:53.285283+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=1500000493782 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:13:53.329574+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=1500000493782 synchronized remote_file_id=fileSearchSto
+res/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article150000049378285c
+f955-bcsd0eavm2d0"}
+{"timestamp": "2026-12-31T08:13:53.329708+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=1500000493782 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:13:53.329779+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360037391854 classification=added"}
+{"timestamp": "2026-12-31T08:13:53.374982+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360037391854 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:14:03.560390+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360037391854 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:14:03.599137+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360037391854 synchronized remote_file_id=fileSearchStor
+es/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article360037391854c1cc3
+1a3-jaf7jfmu60a3"}
+{"timestamp": "2026-12-31T08:14:03.599278+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=360037391854 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:14:03.599336+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35626165056787 classification=added"}
+{"timestamp": "2026-12-31T08:14:03.640481+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35626165056787 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:14:13.357156+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35626165056787 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:14:13.392967+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35626165056787 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article356261650567878
+8b766-08x858inpy1f"}
+{"timestamp": "2026-12-31T08:14:13.393182+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=35626165056787 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:14:13.393296+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59039625496211 classification=added"}
+{"timestamp": "2026-12-31T08:14:13.446453+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59039625496211 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:14:23.070460+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59039625496211 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:14:23.104017+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59039625496211 synchronized remote_file_id=fileSearchSt
+ores/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article59039625496211f
+f3774-14vfrf52vksq"}
+{"timestamp": "2026-12-31T08:14:23.104205+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=59039625496211 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:14:23.104269+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4404616314515 classification=added"}
+{"timestamp": "2026-12-31T08:14:23.144581+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4404616314515 requested 
+chunking_config={'white_space_config': {'max_tokens_per_chunk': 400, 
+'max_overlap_tokens': 40}}"}
+{"timestamp": "2026-12-31T08:14:33.056343+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4404616314515 API document_state=STATE_ACTIVE"}
+{"timestamp": "2026-12-31T08:14:33.076371+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4404616314515 synchronized remote_file_id=fileSearchSto
+res/articleknowledge0e293ad9f68-hcpvfdgyv8wy/documents/article44046163145151a1
+629c-ncv5jjxvl2oo"}
+{"timestamp": "2026-12-31T08:14:33.076528+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Article id=4404616314515 API did not report a chunk count"}
+{"timestamp": "2026-12-31T08:14:33.076591+00:00", "level": "INFO", "logger": 
+"src.services.ingestion", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Sync summary: added=30 updated=0 skipped=0 failed=0 
+successful=30", "event": "upload_summary", "added": 30, "updated": 0, 
+"skipped": 0, "failed": 0, "successful": 30, "processed": 30}
+{"timestamp": "2026-12-31T08:14:33.089924+00:00", "level": "INFO", "logger": 
+"src.storage.crawl_state", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Discovery window committed: 
+watermark=2026-12-31T08:09:22.335453+00:00"}
+{"timestamp": "2026-12-31T08:14:33.093701+00:00", "level": "INFO", "logger": 
+"src.entrypoints.cli", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Run summary: added=30 updated=0 skipped=0 failed=0 completed=True 
+discovery_pending=False", "event": "pipeline_summary", "added": 30, 
+"updated": 0, "skipped": 0, "failed": 0, "successful": 30, "processed": 30, 
+"completed": true, "discovery_pending": false}
+{"timestamp": "2026-12-31T08:14:33.113639+00:00", "level": "INFO", "logger": 
+"src.entrypoints.cli", "run_id": "fcbe2bc9282e49a1b37d6cade99566e3", 
+"message": "Run finished", "event": "run_finished", "command": "sync", 
+"exit_code": 0, "duration_seconds": 311.912}
+Docker exit code: 0

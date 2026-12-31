@@ -1,63 +1,64 @@
-﻿# Article ingestion pipeline
+# Article ingestion & OptiBot
 
-Thu thập tài liệu OptiSigns từ Zendesk, chuẩn hóa Markdown và đồng bộ qua Gemini
-File Search API. CLI chạy một lượt rồi thoát; GitHub Actions gọi CLI hằng ngày.
+Zendesk → Markdown → Gemini File Search. Bootstrap collects ≥30 articles;
+later runs use a watermark and content hashes to upload only changes. Conversion
+preserves headings, relative links and code blocks while removing navigation/ads.
+The CLI runs once and exits.
 
-## Cài đặt và chạy local
+## Setup and run
 
-Python 3.10+; ví dụ PowerShell với Python 3.12:
+Requires Python 3.10+ or Docker Desktop with Linux containers. If `.env` does not
+exist, copy `.env.sample` to `.env` and set your Gemini `API_KEY`.
+Set `VECTOR_STORE_ID=fileSearchStores/...` to match your state, or leave it blank
+to reuse the saved store.
 
 ```powershell
-py -3.12 -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.sample .env }
 .\.venv\Scripts\python.exe main.py
 ```
 
-Trước khi chạy, điền `API_KEY` Gemini và `VECTOR_STORE_ID=fileSearchStores/...`
-trong `.env`; ID OpenAI `vs_...` không dùng được. Nếu chưa có kho, chạy
-`main.py create-store` bằng Python của `.venv`, để trống `VECTOR_STORE_ID` để
-sử dụng ID đã lưu. `main.py scrape` chỉ crawl, `main.py upload` chỉ upload inventory.
-
-Bootstrap lấy ít nhất 30 bài. Những lượt sau đọc từ watermark chồng 3.600 giây;
-hash không đổi được skip. `CRAWL_MAX_PAGES=10` giới hạn trang mỗi lượt; còn backlog
-thì chạy lại cùng lệnh. Log có `added`, `updated`, `skipped`, `failed` và
-`discovery_pending`. Mã 0: hoàn tất; 1: lỗi/backlog; 130: Ctrl+C. Giữ cả `data/`.
-
-## Docker và assistant
+If no local store exists, run `.\.venv\Scripts\python.exe main.py create-store`
+before the last command. Subsequent runs need only the last command.
+Docker uses a separate store:
 
 ```powershell
-docker build -t news-scraping .
-docker run --rm --env-file .env -e DATA_DIR=/app/data --mount type=volume,source=news-scraping-data,target=/app/data news-scraping
+docker compose build
+docker compose run --rm pipeline python main.py create-store
+docker compose run --rm pipeline
 ```
 
-Chunking: tối đa 400 token/chunk, overlap 40. API không trả số chunk trong luồng
-này; log ghi rõ khi không có số liệu, không ước lượng thành kết quả embedding.
-Prompt giữ nguyên theo đề: chạy `main.py configure-assistant`, rồi
-`main.py ask "How do I add a YouTube video?"`. [Mẫu có nguồn](docs/sample-answer.md)
-chỉ là bản biên soạn; **chưa có screenshot nghiệm thu**.
+Build initially or after code/dependency changes; create the store if missing
+(existing state reuses its store). Subsequent Docker runs need only the last line.
+[Compose](compose.yaml) persists state in `evidence/docker/data/`.
+Exit codes: `0` complete; `1` error/backlog; `130` interrupted.
+The evidence below used `docker run`; the new Compose configuration is unverified.
 
-## Daily job trên GitHub Actions
+## Execution evidence — 2026-12-31
 
-[Workflow](.github/workflows/daily-sync.yml) chạy **15:30 mỗi ngày, giờ Việt Nam**,
-hoặc bấm Run workflow. [Job logs và lịch sử chạy](https://github.com/phuocnguyen10051307/news_scraping/actions/workflows/daily-sync.yml).
-Runner tiêu chuẩn miễn phí cho repo public; repo private chịu quota tài khoản.
-Phí API Gemini tách riêng. Không cần worker/disk Render; cấu hình Render đã gỡ.
+| Item | Result / evidence |
+| --- | --- |
+| AI Studio | [“How do I add a YouTube video?” with citations](docs/evidence/ai-studio-youtube.png) |
+| Answer scope | [Declines a poetry request](docs/evidence/ai-studio-out-of-scope.png); [acknowledges missing error-code information](docs/evidence/ai-studio-missing-information.png) |
+| Docker build | Exit 0: [screenshot](docs/evidence/docker-build-success.png), [log](docs/evidence/docker-build.log) |
+| Docker sync | added=30, updated=0, skipped=0, failed=0, completed=true, exit 0: [screenshot](docs/evidence/docker-run-success.png), [log](docs/evidence/docker-run.log) |
+| Cloud manual #4 | Success, skipped=30, failed=0, checkpoint ready: [screenshot](docs/evidence/github-manual-success.png), [run/log](https://github.com/phuocnguyen10051307/news_scraping/actions/runs/52919597428) |
 
-Theo [hướng dẫn triển khai](docs/cloud-deployment.md): thêm repository secrets
-`API_KEY`, `VECTOR_STORE_ID`, `STATE_ENCRYPTION_KEY`; seed state local đã mã hóa
-vào nhánh `pipeline-state`; chạy manual trước; đặt repository variable
-`DAILY_SYNC_ENABLED=true` để bật lịch. Workflow phục hồi manifest/journal/cursor/
-payload trước mỗi lượt, lưu cả khi CLI lỗi. Nếu bị cancel/mất runner trước khi
-lưu xong, lượt sau dừng để đối soát, không tự dùng state cũ rồi upload lại.
+## Daily job and limitations
 
-Chỉ dùng một writer cho kho đã bàn giao. Không chạy local/Render song song với
-Actions. Nhánh state chứa snapshot mã hóa, không dùng artifact/cache làm state
-chính. Lịch GitHub có thể trễ/bỏ lượt và tự tắt sau 60 ngày không hoạt động trên
-repo public; xem [giới hạn và khôi phục](docs/cloud-deployment.md).
+[Workflow/logs](https://github.com/phuocnguyen10051307/news_scraping/actions/workflows/daily-sync.yml)
+are scheduled for **15:30 Vietnam time** (`30 8 * * *` UTC). Set repository secrets
+`API_KEY`, `VECTOR_STORE_ID`, `STATE_ENCRYPTION_KEY` (a Fernet key), and the variable
+`DAILY_SYNC_ENABLED=true`. Install `requirements-actions.txt`, then seed complete
+state once with `scripts/actions_state.py seed --repository OWNER/REPO --data-dir data`;
+set `GH_TOKEN`, `STATE_ENCRYPTION_KEY` and `VECTOR_STORE_ID` in the helper environment.
+The workflow restores/saves encrypted checkpoints on `pipeline-state`.
+Keep all of `DATA_DIR` and one writer per store. For a running/blocked checkpoint,
+disable scheduling and reconcile remote operations before recovery.
 
-**Trạng thái:** đã viết cấu hình, chưa push/kích hoạt/chạy xác minh bản Actions.
-Chưa có run cloud hoặc screenshot mới. Theo AGENTS.md, không chạy tests,
-import checks, build, ứng dụng hoặc workflow trong lượt chỉnh sửa này.
-Xem [nghiệm thu](docs/acceptance-plan.md), [bằng chứng](docs/evidence/README.md),
-[vận hành](docs/usage.md), [kiến trúc](docs/architecture.md), [.env.example](.env.example).
+Chunking: **400 tokens maximum per chunk, 40-token overlap**. The API does not
+report the total chunk count; the actual embedded-chunk logging requirement remains
+unmet. Estimates and answer grounding chunks are not substitutes.
+**No successful `schedule` run is evidenced yet**; manual runs use `workflow_dispatch`.
+The [prompt file](prompts/assistant.txt) matches the assignment verbatim;
+AI Studio prompt configuration and the OptiBot trial/chat warm-up remain unconfirmed.

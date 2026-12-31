@@ -1,0 +1,13 @@
+services:
+  pipeline:
+    build: .
+    image: news-scraping:docker-proof
+    env_file:
+      - .env
+    environment:
+      AI_PROVIDER: gemini
+      # Reuse the Docker store recorded in the mounted state directory.
+      VECTOR_STORE_ID: ""
+      DATA_DIR: /app/data
+    volumes:
+      - ./evidence/docker/data:/app/data
