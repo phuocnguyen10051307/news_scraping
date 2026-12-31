@@ -66,8 +66,9 @@ Khi thêm tính năng:
 - Thay định dạng state: xử lý trong `storage`, giữ các bản ghi thành công. Record
   cũ không có `status` được coi là thành công; record mới chưa thành công dùng
   hash/Document ID null. Không đổi tên manifest, journal hoặc resource file.
-- Thêm scheduled job sau này: gọi use case/service, giữ `DATA_DIR` bền vững và
-  khóa ghi. Không gọi HTTP nội bộ chỉ để dùng lại nghiệp vụ.
+- Worker Render ở `render.yaml` chạy `entrypoints/scheduler.py`, gọi cùng CLI/use
+  case, giữ DATA_DIR trên disk và khóa OS xuyên suốt lượt. Không gọi HTTP nội bộ.
+  `storage/schedule_state.py` giữ slot/retry; core/config đọc cấu hình lịch.
 
 Các module phẳng cũ trong `src/` giữ export tương thích, không chứa bản sao logic.
 Code mới import trực tiếp các gói đúng trách nhiệm; không thêm nghiệp vụ vào các
@@ -88,7 +89,17 @@ Các lệnh CLI:
 `main.py` không tham số và `sync` chạy một lượt đầy đủ; `scrape` chỉ lấy/chuẩn hóa,
 `upload` chỉ dùng inventory/journal có sẵn. `KnowledgeService.sync()` giữ cùng
 một lock xuyên suốt lượt, kiểm tra kho trước khi crawl, rồi đồng bộ cả intent cũ
-không còn xuất hiện trong inventory mới. Không có scheduler hoặc vòng lặp nền.
+không còn xuất hiện trong inventory mới. CLI vẫn one-shot. Worker riêng giữ
+vòng lặp lịch 07:00 Asia/Ho_Chi_Minh và chạy CLI trong subprocess, chia sẻ run ID.
+Disk giữ nguyên JSON, atomic replace/fsync, journal và payload. Khóa advisory
+giữ inode; `.scheduler.lock` khóa supervisor, `.sync.lock` khóa writer của CLI/
+API/Shell. Các writer phải cùng dùng phiên bản mới. Nếu remote có tài liệu mà
+không có manifest/journal theo kho, sync/upload dừng trước khi ghi thêm remote.
+
+`scheduler-state.json` chỉ đánh dấu slot thành công sau khi CLI trả 0 và có run
+record bền vững với `counts.completed=true`. Chết sau commit CLI nhưng trước
+checkpoint lịch thì phục hồi từ run record; thiếu bằng chứng thì giữ kết quả
+unknown và retry, không tự suy ra thành công. Mỗi attempt lưu ở `scheduled-runs/`.
 
 `CrawlState` giữ một cửa sổ discovery đang xử lý, gồm inventory tích lũy và trang
 tiếp theo. `scrape-index.json` là bản chiếu của checkpoint và được tái sinh trước
@@ -119,6 +130,15 @@ Docker dùng Python 3.12, chạy `python main.py` một lượt và dành `/app/
 volume. Phải giữ cả crawl checkpoint, manifest, journal, payload và resource IDs khi đổi container.
 Xem cấu hình, các giới hạn khôi phục journal cũ và lệnh vận hành trong
 [README](../README.md) và [.env.example](../.env.example).
+
+Log chung là JSON UTC. CLI tạo context `run_id`, log bắt đầu/kết thúc kể cả khi
+bị SIGTERM; summary có các trường số bài để lọc trong Render Logs. CLI còn lưu
+`runs/<run-id>.json` gồm UTC, platform IDs, counters và lỗi ứng dụng đã che nhạy
+cảm trên persistent disk. Không giả định retention log Dashboard là vô hạn.
+Câu trả lời giữ bản lịch sử ở `answers/` cùng native grounding metadata,
+timestamp, run ID, response ID. Supervisor chuyển SIGTERM xuống child, chờ tối
+đa 20 giây trước khi kill; lịch chưa xong được giữ để retry sau restart.
+Xem [thiết kế cloud và vận hành](cloud-deployment.md).
 
 Theo yêu cầu workspace, đợt chỉnh sửa này chưa chạy test, kiểm tra import, server,
 scraper, API AI, trình duyệt tự động hoặc Docker build/run.

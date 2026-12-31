@@ -15,6 +15,6 @@ COPY prompts/ ./prompts/
 
 RUN mkdir -p /app/data/articles /app/data/sync-payloads
 
-VOLUME ["/app/data"]
+STOPSIGNAL SIGTERM
 
 CMD ["python", "main.py"]

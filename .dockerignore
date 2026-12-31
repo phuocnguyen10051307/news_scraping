@@ -19,3 +19,11 @@ screenshots
 build
 dist
 *.egg-info
+infra
+docs
+evidence
+tmp
+*.tfstate*
+*.tfvars*
+*.tfplan
+backend.hcl

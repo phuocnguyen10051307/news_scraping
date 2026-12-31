@@ -3,8 +3,10 @@
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import time
 from pathlib import Path
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dotenv import load_dotenv
 
@@ -23,7 +25,56 @@ def _data_directory() -> Path:
     if not value:
         raise ValueError("DATA_DIR must not be empty")
     path = Path(value).expanduser()
-    return (path if path.is_absolute() else PROJECT_ROOT / path).resolve()
+    directory = (path if path.is_absolute() else PROJECT_ROOT / path).resolve()
+    if os.getenv("RENDER") == "true" and (
+        directory != Path("/app/data") or not os.path.ismount(directory)
+    ):
+        raise ValueError("On Render, DATA_DIR must be the persistent disk mounted at /app/data")
+    return directory
+
+
+def load_data_directory() -> Path:
+    """Resolve history/state storage without requiring scraper or AI credentials."""
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
+    return _data_directory()
+
+
+@dataclass(frozen=True)
+class ScheduleSettings:
+    data_dir: Path
+    enabled: bool
+    timezone: str
+    run_at: time
+    retry_seconds: int
+    run_timeout_seconds: int
+
+
+def load_schedule_settings() -> ScheduleSettings:
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
+    enabled = os.getenv("SCHEDULE_ENABLED", "false").strip().lower()
+    if enabled not in {"true", "false"}:
+        raise ValueError("SCHEDULE_ENABLED must be true or false")
+    timezone_name = os.getenv("SCHEDULE_TIMEZONE", "Asia/Ho_Chi_Minh").strip()
+    if timezone_name != "Asia/Ho_Chi_Minh":
+        raise ValueError("SCHEDULE_TIMEZONE must be Asia/Ho_Chi_Minh for this deployment")
+    try:
+        ZoneInfo(timezone_name)
+    except ZoneInfoNotFoundError:
+        raise ValueError("Timezone database unavailable; install the tzdata dependency") from None
+    run_at = os.getenv("SCHEDULE_AT", "07:00").strip()
+    if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", run_at):
+        raise ValueError("SCHEDULE_AT must be HH:MM in 24-hour format")
+    retry_seconds = _env_int("SCHEDULE_RETRY_SECONDS", "900")
+    timeout_seconds = _env_int("SCHEDULE_RUN_TIMEOUT_SECONDS", "21600")
+    if not 60 <= retry_seconds <= 86400:
+        raise ValueError("SCHEDULE_RETRY_SECONDS must be 60..86400")
+    if not 60 <= timeout_seconds <= 86400:
+        raise ValueError("SCHEDULE_RUN_TIMEOUT_SECONDS must be 60..86400")
+    return ScheduleSettings(
+        data_dir=_data_directory(), enabled=enabled == "true", timezone=timezone_name,
+        run_at=time.fromisoformat(run_at), retry_seconds=retry_seconds,
+        run_timeout_seconds=timeout_seconds,
+    )
 
 
 @dataclass(frozen=True)

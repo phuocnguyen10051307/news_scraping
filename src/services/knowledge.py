@@ -12,6 +12,7 @@ from typing import Any
 
 from src.clients.gemini import GeminiAPI
 from src.core.config import AISettings, Settings, load_ai_settings
+from src.core.errors import SyncError
 from src.domain.ingestion import UploadSummary
 from src.services.assistant import answer_question, configure_assistant
 from src.services.ingestion import upload_documents
@@ -62,9 +63,26 @@ class KnowledgeService:
     def upload(self) -> UploadSummary:
         with self._session() as (state, name):
             with self.client_factory(self.settings) as api:
-                api.get_store(name)
+                self._verify_target_state(api, state, name)
                 remember_store(state, name)
                 return self._upload_index(api, state, name)
+
+    @staticmethod
+    def _verify_target_state(api: GeminiAPI, state: SyncState, name: str) -> None:
+        remote = api.get_store(name)
+        known = any(
+            record["vector_store_id"] == name and record.get("remote_file_id")
+            for record in state.manifest["articles"].values()
+        ) or any(record["vector_store_id"] == name for record in state.journal["articles"].values())
+        remote_has_documents = any(
+            (getattr(remote, field, None) or 0) > 0
+            for field in ("active_documents_count", "pending_documents_count", "failed_documents_count")
+        )
+        if remote_has_documents and not known:
+            raise SyncError(
+                "Destination store already contains documents but DATA_DIR has no matching manifest/journal. "
+                "Restore the complete previous state or select a new empty store before syncing."
+            )
 
     def _upload_index(self, api: GeminiAPI, state: SyncState, name: str) -> UploadSummary:
         checkpoint = CrawlState(self.settings.data_dir)
@@ -89,7 +107,7 @@ class KnowledgeService:
             checkpoint = CrawlState(self.settings.data_dir)
             checkpoint.configure(scrape_settings)
             with self.client_factory(self.settings) as api:
-                api.get_store(name)
+                self._verify_target_state(api, state, name)
                 checkpoint.bind_store(name)
                 remember_store(state, name)
                 scrape_articles(scrape_settings)

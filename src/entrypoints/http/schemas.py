@@ -35,6 +35,9 @@ class AskRequest(BaseModel):
 
 
 class AskResponse(BaseModel):
+    run_id: str | None = None
+    answered_at_utc: str | None = None
+    evidence_path: str | None = None
     provider: str
     model: str
     vector_store_id: str

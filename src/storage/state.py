@@ -6,6 +6,7 @@ upload-state.json is an intent journal, never evidence of successful ingestion.
 """
 
 import os
+import errno
 import re
 import hashlib
 from contextlib import contextmanager
@@ -19,25 +20,58 @@ from src.storage.json_files import atomic_json, atomic_text, read_json
 
 
 @contextmanager
-def sync_lock(data_dir: Path) -> Iterator[None]:
-    """Prevent concurrent local writers; never automatically break stale locks."""
+def _file_lock(data_dir: Path, name: str) -> Iterator[None]:
+    """Hold an OS advisory lock for the whole session, including on Linux NFS.
+
+    Keep the inode in place: unlinking a locked file would let another writer
+    lock a different inode. Closing the handle also releases locks after errors;
+    the OS/NFS server releases them after a process/container dies.
+    """
     data_dir.mkdir(parents=True, exist_ok=True)
-    path = data_dir / ".sync.lock"
-    try:
-        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    except FileExistsError as exc:
-        raise SyncError(
-            "data directory is locked (.sync.lock). If the previous process died, "
-            "confirm no sync command is running before removing only this lock."
-        ) from exc
-    try:
-        with os.fdopen(descriptor, "w", encoding="ascii") as stream:
-            stream.write(str(os.getpid()))
-            stream.flush()
-            os.fsync(stream.fileno())
+    path = data_dir / name
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+    with os.fdopen(descriptor, "r+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+
+            # Windows byte-range locks need a byte to lock. Never truncate.
+            if os.fstat(stream.fileno()).st_size == 0:
+                stream.write(b"\0")
+                stream.flush()
+            stream.seek(0)
+            acquire = lambda: msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            release = lambda: msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            # On Linux NFS this is implemented as a server-coordinated lock.
+            # Separate open handles also exclude writers in other API threads.
+            acquire = lambda: fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            release = lambda: fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+        try:
+            acquire()
+        except OSError as exc:
+            if exc.errno in {errno.EACCES, errno.EAGAIN, errno.EDEADLK}:
+                raise SyncError(f"DATA_DIR lock {name} is busy; retry after the current writer finishes. Do not remove lock files.") from None
+            raise SyncError("Cannot acquire the DATA_DIR filesystem lock; preserve state and check the mount") from exc
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            release()
+
+
+@contextmanager
+def sync_lock(data_dir: Path) -> Iterator[None]:
+    with _file_lock(data_dir, ".sync.lock"):
         yield
-    finally:
-        path.unlink(missing_ok=True)
+
+
+@contextmanager
+def scheduler_lock(data_dir: Path) -> Iterator[None]:
+    # Separate from the writer lock: the child CLI must acquire .sync.lock itself.
+    with _file_lock(data_dir, ".scheduler.lock"):
+        yield
 
 
 class SyncState:

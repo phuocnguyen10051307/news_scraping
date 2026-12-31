@@ -2,10 +2,13 @@
 
 import hashlib
 import logging
+import uuid
+from datetime import datetime, timezone
 from typing import Any
 
 from src.clients.gemini import GeminiAPI
 from src.core.config import AISettings
+from src.core.logging import current_run_id
 from src.core.errors import SyncError
 from src.services.stores import remember_store
 from src.storage.json_files import atomic_json
@@ -83,7 +86,11 @@ def answer_question(
                 sources.append(url)
 
     finish_reason = generated.finish_reason
+    run_id = current_run_id() or uuid.uuid4().hex
+    evidence_path = f"answers/{run_id}-{uuid.uuid4().hex}.json"
     result: dict[str, Any] = {
+        "run_id": run_id, "answered_at_utc": datetime.now(timezone.utc).isoformat(),
+        "evidence_path": evidence_path,
         "provider": "gemini", "model": model, "vector_store_id": store_id,
         "response_id": generated.response_id,
         "question": question, "answer": answer, "finish_reason": finish_reason,
@@ -93,8 +100,13 @@ def answer_question(
         "grounding_metadata": generated.grounding_metadata,
         "usage_metadata": generated.usage_metadata,
     }
+    # Keep each actual response; a later question must not overwrite the evidence.
+    atomic_json(settings.data_dir / evidence_path, result)
     atomic_json(settings.data_dir / "assistant-last-response.json", result)
-    logger.info("Response and native grounding metadata saved to assistant-last-response.json")
+    logger.info("Response and native grounding metadata saved", extra={
+        "event": "answer_saved", "run_id": run_id,
+        "evidence_path": evidence_path, "grounding_verified": result["grounding_verified"],
+    })
     if not answer or finish_reason != "STOP":
         logger.warning("No complete answer was confirmed (finish_reason=%s)", finish_reason)
     elif not generated.has_grounding_supports or not sources:

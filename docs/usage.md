@@ -3,7 +3,8 @@
 Thu thập bài hỗ trợ công khai từ Zendesk, chuẩn hóa Markdown và đồng bộ vào
 Gemini File Search. `python main.py` chạy **đúng một lượt**: đọc cấu hình → kiểm tra
 kho đích → crawl → chuẩn hóa → so sánh hash → đồng bộ → lưu trạng thái → báo cáo
-rồi thoát. Không có vòng lặp nền hoặc lịch chạy. Các lệnh assistant/API cũ vẫn có.
+rồi thoát. CLI không có vòng lặp nền. Worker Render riêng chạy lịch có checkpoint;
+xem [deploy cloud](cloud-deployment.md). Các lệnh assistant/API cũ vẫn có.
 
 ## Cài đặt và chạy trực tiếp
 
@@ -52,7 +53,8 @@ Một lượt đầy đủ có log `added`, `updated`, `skipped`, `failed`, `com
 bằng số bài upload lỗi. Mã thoát **0** nghĩa là lượt hoàn tất; **1** khi còn lỗi
 cấu hình, nguồn, bài hoặc lưu trạng thái; **130** khi bị Ctrl+C. Sai cú pháp CLI
 trả mã 2. HTTP client, SDK client và khóa ghi được đóng/nhả khi thoát bình thường
-hoặc có exception; tiến trình bị kill có thể để lại khóa cần xử lý thủ công.
+hoặc có exception. Khóa OS được nhả khi process chết. File `.sync.lock` tồn tại
+không có nghĩa là đang khóa; không xóa inode để bỏ qua khóa.
 
 ## Biến môi trường
 
@@ -116,6 +118,10 @@ Các file tại `DATA_DIR`:
 | `sync-payloads/` | Snapshot bytes của các intent để tiếp tục khi nguồn đã đổi hoặc bài vắng khỏi crawl mới |
 | `ai-resources.json` | Kho đã chọn/tạo và cấu hình assistant |
 | `.sync.lock` | Khóa chặn nhiều process cùng sửa state/scrape |
+| `answers/<run-id>-<unique-id>.json` | Câu trả lời thực tế, UTC, run ID, nguồn và metadata grounding; giữ lịch sử |
+| `runs/<run-id>.json` | Mỗi lượt CLI: trạng thái, UTC, thời lượng, counters, lỗi, Render IDs nếu có |
+| `scheduled-runs/<run-id>.json` | Slot lịch, attempt, thời điểm dự kiến/thực tế và kết quả supervisor |
+| `scheduler-state.json`, `.scheduler.lock` | Checkpoint lịch/retry và khóa một supervisor trên disk |
 
 Bài chưa từng thành công có `content_hash` và `remote_file_id` là `null` cho đến
 khi hoàn tất. Khi thử cập nhật thất bại, hai trường này vẫn giữ bản thành công
@@ -166,10 +172,10 @@ Sau khi sửa nguyên nhân lỗi, chạy lại **cùng lệnh và cùng `DATA_D
   pipeline giữ journal và báo lỗi, không đoán lại nội dung.
 - `upload` vẫn báo lượt chưa hoàn tất nếu inventory còn ghi lỗi crawl/chuẩn hóa.
   Chạy lại lượt đầy đủ để lấy inventory mới sau khi sửa lỗi nguồn.
-- Nếu process bị kill và còn `.sync.lock`, chỉ bỏ file khóa sau khi chắc chắn
-  không còn process/container sử dụng cùng `DATA_DIR`. Giữ manifest, journal,
-  payload và resource IDs. Không chạy scrape/upload/assistant song song trên
-  cùng thư mục dữ liệu.
+- Không xóa `.sync.lock`: phiên bản mới giữ inode và dùng khóa OS, tự nhả khi
+  process chết. Nếu báo busy, chờ writer cũ kết thúc rồi
+  retry. Lần nâng cấp đầu phải dừng toàn bộ process dùng cơ chế khóa cũ trước
+  khi chạy phiên bản mới. Giữ manifest, journal, payload và resource IDs.
 
 ## Docker: một lượt rồi thoát
 
@@ -238,6 +244,25 @@ API hiện dành cho localhost, chưa có xác thực truy cập công khai.
 Xem [kiến trúc](architecture.md). Đợt chỉnh sửa này **chưa chạy test, ứng dụng,
 kiểm tra import, trình duyệt tự động, development server hoặc Docker build/run**
 theo yêu cầu; các lệnh trong tài liệu là hướng dẫn, không phải bằng chứng đã chạy.
+
+Log hiện là JSON, timestamp UTC có offset và `run_id` cho toàn bộ lượt CLI.
+`run_started`/`run_finished` có command, mã thoát và thời lượng;
+`pipeline_summary`/`upload_summary` có `added`, `updated`, `skipped`, `failed`,
+`successful`, `processed=successful+skipped`. Lỗi validation/crawl có thể được
+tính trong `failed`, nên đây không phải số tài liệu remote duy nhất. Khi lỗi sớm
+chưa có summary thì không suy diễn số bài bằng 0. SIGTERM trả 143 và giải phóng
+context; SIGKILL không bảo đảm có log kết thúc, cần xem Deploys/Events của Render
+và các record còn dở trong `runs/`, `scheduled-runs/`.
+
+## Worker Render riêng
+
+`python -m src.entrypoints.scheduler` chạy lâu dài, gọi cùng CLI lúc 07:00
+Asia/Ho_Chi_Minh. Chỉ dùng khi đã có yêu cầu launch; không tự bật trong CLI/API.
+`SCHEDULE_ENABLED=false` mặc định giữ worker chờ để chuẩn bị disk/state; `true`
+kích hoạt lịch. `SCHEDULE_RETRY_SECONDS=900` điều khiển retry khi lỗi/backlog,
+`SCHEDULE_RUN_TIMEOUT_SECONDS=21600` giới hạn toàn lượt. Xem đầy đủ biến môi
+trường, catch-up sau restart và cách migrate ở [runbook](cloud-deployment.md).
+Chỉ ghi ngày thành công khi cả CLI và run record xác nhận completed.
 
 ## Thu thập thay đổi qua nhiều lượt
 

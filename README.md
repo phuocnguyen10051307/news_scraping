@@ -40,7 +40,37 @@ Chunking Gemini: tối đa 400 token/chunk, overlap 40. API hiện không cung c
 chunk trong luồng này. Prompt OptiBot giữ nguyên theo đề; dùng
 `main.py configure-assistant`, rồi `main.py ask "How do I add a YouTube video?"`.
 
-Hướng dẫn: [vận hành](docs/usage.md), [nghiệp vụ đồng bộ](docs/incremental-crawling.md),
+## Cloud và nghiệm thu
+
+Cấu hình [render.yaml](render.yaml) dùng **Render Background Worker + Persistent
+Disk** tại `/app/data`, một instance ở Singapore. Worker gọi CLI hiện có theo
+lịch **07:00 mỗi ngày, Asia/Ho_Chi_Minh (UTC+7)**. Render Cron Job không gắn được
+disk nên không dùng cho kiến trúc state dạng file này. Cấu hình AWS trước đó đã
+được gỡ; không cần AWS CLI/Terraform/S3 để deploy phương án Render.
+
+Lần deploy đầu điền `SCHEDULE_ENABLED=false`; sau khi chuyển state/chuẩn bị kho
+xong mới bật `true`. Worker lưu checkpoint ngày chạy và retry sau 15 phút khi
+còn lỗi/backlog; sau restart tiếp tục slot dở. Timeout toàn lượt mặc định 6 giờ.
+`python main.py` vẫn chạy một lượt rồi thoát; lệnh worker riêng là
+`python -m src.entrypoints.scheduler`.
+
+Khóa OS thay khóa tạo file độc quyền; file `.sync.lock` được giữ, khóa tự nhả
+khi process thoát. Log JSON dùng UTC và `run_id`, có số bài thành công/bỏ qua/lỗi,
+mã thoát và thời lượng. Mỗi lượt CLI ghi `DATA_DIR/runs/<run-id>.json`; lịch ghi
+`scheduled-runs/` và `scheduler-state.json` trên disk. Câu trả lời thật lưu
+metadata grounding, thời gian và run ID ở `answers/`, không ghi đè bằng chứng cũ.
+Pipeline chặn sync nếu kho đã có tài liệu nhưng thiếu manifest/journal tương
+ứng, yêu cầu khôi phục state đầy đủ hoặc dùng kho mới rỗng.
+
+Xem [deploy và secrets](docs/cloud-deployment.md),
+[kế hoạch nghiệm thu chưa thực hiện](docs/acceptance-plan.md),
+[câu trả lời mẫu có nguồn](docs/sample-answer.md),
+[trạng thái bàn giao/bằng chứng](docs/evidence/README.md).
+Xem thêm [kết quả rà soát theo mục tiêu](docs/implementation-review.md).
+**Chưa deploy:** chưa có kết nối Render/workspace xác thực hoặc quyền GitHub
+của Render; code đang ở workspace, chưa push. Cần gói worker + disk trả phí.
+Chưa chạy tests, import check, build/pipeline, mở giao diện hoặc chụp ảnh;
+chờ yêu cầu kiểm tra riêng theo AGENTS.md.
+
+Hướng dẫn khác: [vận hành](docs/usage.md), [nghiệp vụ đồng bộ](docs/incremental-crawling.md),
 [kiến trúc](docs/architecture.md), [biến môi trường](.env.example).
-Daily job/log công khai và screenshot AI Studio: **chưa bàn giao**.
-Đợt cải thiện này chưa chạy test, ứng dụng hoặc Docker build/run theo yêu cầu.

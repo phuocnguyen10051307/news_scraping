@@ -3,8 +3,9 @@
 ## Phạm vi
 
 Một nguồn Zendesk công khai, một locale và một kho Gemini cho mỗi `DATA_DIR`.
-Không thêm database, worker, provider hoặc lịch chạy trong process. Lịch hằng
-ngày khi triển khai sẽ gọi cùng lệnh một lượt. Không suy luận xóa từ bài vắng mặt,
+Không thêm database hoặc provider. Theo yêu cầu chuyển Render, worker lịch riêng
+gọi cùng lệnh CLI một lượt và giữ DATA_DIR trên Persistent Disk; xem
+[runbook cloud](cloud-deployment.md). Không suy luận xóa từ bài vắng mặt,
 draft, lỗi 404 hoặc mất quyền truy cập; phiên bản thành công cũ vẫn được giữ.
 
 ## Bootstrap và cửa sổ cập nhật

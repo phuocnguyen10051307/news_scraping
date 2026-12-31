@@ -1,0 +1,47 @@
+# A Background Worker keeps all file state on its disk; a Cron Job cannot mount it.
+# No build/run/deploy has been performed for this Blueprint yet.
+services:
+  - type: worker
+    name: news-scraping-daily
+    runtime: docker
+    plan: 0.5c-512mb
+    region: singapore
+    numInstances: 1
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: python -m src.entrypoints.scheduler
+    disk:
+      name: pipeline-state
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: API_KEY
+        sync: false
+      - key: VECTOR_STORE_ID
+        sync: false
+      # Enter false for first deploy; enable after migrating/initializing state.
+      - key: SCHEDULE_ENABLED
+        sync: false
+      - key: DATA_DIR
+        value: /app/data
+      - key: AI_PROVIDER
+        value: gemini
+      - key: SCHEDULE_TIMEZONE
+        value: Asia/Ho_Chi_Minh
+      - key: SCHEDULE_AT
+        value: "07:00"
+      - key: SCHEDULE_RETRY_SECONDS
+        value: "900"
+      - key: SCHEDULE_RUN_TIMEOUT_SECONDS
+        value: "21600"
+      - key: ARTICLE_LIMIT
+        value: "30"
+      - key: CRAWL_MAX_PAGES
+        value: "10"
+      - key: CRAWL_OVERLAP_SECONDS
+        value: "3600"
+      - key: AI_CHUNK_TOKENS
+        value: "400"
+      - key: AI_CHUNK_OVERLAP
+        value: "40"

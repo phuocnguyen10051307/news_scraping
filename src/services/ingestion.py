@@ -86,6 +86,11 @@ def upload_documents(
         logger.info(
             "Sync summary: added=%d updated=%d skipped=%d failed=%d successful=%d",
             counts.added, counts.updated, counts.skipped, counts.failed, counts.successful,
+            extra={
+                "event": "upload_summary", "added": counts.added, "updated": counts.updated,
+                "skipped": counts.skipped, "failed": counts.failed, "successful": counts.successful,
+                "processed": counts.successful + counts.skipped,
+            },
         )
 
 

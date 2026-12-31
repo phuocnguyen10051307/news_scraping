@@ -23,6 +23,11 @@ data/manifest.json
 data/upload-state.json
 data/ai-resources.json
 data/assistant-last-response.json
+data/answers/
+data/runs/
+data/scheduled-runs/
+data/scheduler-state.json
+data/.scheduler.lock
 data/.sync.lock
 data/.*.tmp
 data/scrape-index.json
@@ -30,6 +35,11 @@ data/crawl-state.json
 data/articles/*.tmp
 data/sync-payloads/
 *.log
+
+# Exported operational evidence stays local; documentation templates are tracked.
+evidence/
+!docs/evidence/
+!docs/evidence/**
 
 # Operating system files
 .DS_Store
