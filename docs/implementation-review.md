@@ -1,5 +1,10 @@
 # Rà soát theo mục tiêu trước khi chuyển Render
 
+> Tài liệu lịch sử: phương án hiện tại đã chuyển sang GitHub Actions theo yêu
+> cầu tránh phí Render. Xem [runbook mới](cloud-deployment.md) và
+> [trạng thái bàn giao](evidence/README.md). Các mô tả render.yaml bên dưới
+> thuộc phiên bản trước, không phải cấu hình đang triển khai.
+
 Đây là review tĩnh theo yêu cầu người dùng, không phải báo cáo tests hoặc
 end-to-end. Đã đọc README, code/config, diff các sửa đổi trước, manifest/journal
 và metadata response local; áp dụng AGENTS.md từ hội thoại trước khi sửa.

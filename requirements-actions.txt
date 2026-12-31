@@ -1,0 +1,3 @@
+-r requirements.txt
+# Only the Actions state adapter needs authenticated encryption.
+cryptography>=44,<53

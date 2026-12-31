@@ -1,155 +1,171 @@
-# Deploy Render — đã cấu hình, chưa triển khai
+﻿# Daily job trên GitHub Actions
 
-Phương án hiện tại là **Render Background Worker + Persistent Disk**, một instance
-ở Singapore. Cấu hình nằm trong `render.yaml`; cấu hình AWS trước đó đã được gỡ.
-Không cần AWS account, AWS CLI, Terraform, ECR hay S3 backend cho phương án này.
-Chưa build, deploy, bật lịch, gọi Gemini hoặc kiểm tra ứng dụng trong đợt sửa này.
+Phương án hiện tại thay Render trả phí bằng workflow
+[daily-sync.yml](../.github/workflows/daily-sync.yml). Runner Ubuntu tiêu chuẩn
+chạy CLI `python main.py sync` một lượt, **07:30 mỗi ngày giờ Việt Nam**
+(`30 0 * * *` UTC), tránh thời điểm đầu giờ đông tải. Có nút Run workflow để
+chạy thủ công. Không chạy supervisor lâu dài, không cần worker/disk Render.
 
-## Thiết kế và lịch chạy
+Các lệnh dưới đây là hướng dẫn cho người vận hành, **chưa được thực thi trong
+lượt chỉnh sửa này**. Không tự tests/build/launch/workflow theo AGENTS.md.
 
-Render worker chạy `python -m src.entrypoints.scheduler`. Supervisor gọi nguyên
-CLI `python main.py sync` trong subprocess; CLI mặc định vẫn chạy một lượt rồi
-thoát. Lịch **07:00 mỗi ngày, Asia/Ho_Chi_Minh (UTC+7)** được tính bằng ZoneInfo,
-không phụ thuộc timezone hệ điều hành. `tzdata` cung cấp dữ liệu múi giờ cho image
-Python slim. Supervisor kiểm tra lịch mỗi 30 giây khi rảnh; không cam kết chính
-xác đến giây khi platform có sự cố/redeploy.
+## Chi phí và phạm vi
 
-Worker + disk là dịch vụ trả phí, chạy liên tục kể cả lúc chờ. Blueprint chọn
-plan `0.5c-512mb`, disk 1 GiB; chưa benchmark RAM hoặc đo chi phí thực tế.
-[Blueprint specification](https://render.com/docs/blueprint-spec),
-[Background workers](https://render.com/docs/background-workers).
+- Runner tiêu chuẩn miễn phí với repo public; repo private dùng hạn mức miễn
+  phí của tài khoản. Kiểm tra Billing trước khi bật; không bật runner lớn hoặc
+  tăng giới hạn trả phí. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+- Không upload artifact snapshot mỗi ngày, không phụ thuộc cache state. Chỉ
+  cache pip để giảm thời gian cài dependencies. Checkpoint được commit vào một
+  nhánh Git riêng nên vẫn cần theo dõi kích thước repo khi chạy lâu dài.
+- Gemini File Search/model vẫn có chính sách phí riêng; hosting miễn phí không
+  đồng nghĩa API miễn phí. [File Search pricing](https://ai.google.dev/gemini-api/docs/file-search#pricing).
+- GitHub Actions là cloud runner cho batch job, không cung cấp website/AI Studio
+  để chat hay chụp screenshot. Chưa có bằng chứng nghiệm thu hoặc bảo đảm điểm chấm.
 
-**Không dùng Render Cron Job:** dịch vụ cron không gắn được persistent disk.
-Không có trường `schedule` cron trong Blueprint worker này; lịch thuộc supervisor
-của dự án. [Giới hạn Cron Job](https://render.com/docs/cronjobs).
+## 1. Đưa cấu hình lên GitHub
 
-## State, phục hồi và chống trùng
+Commit/push các thay đổi lên nhánh mặc định `main`. Workflow chỉ nhận schedule
+và workflow_dispatch, không chạy khi push hoặc pull request. Chưa đặt biến
+`DAILY_SYNC_ENABLED` thì schedule bị bỏ qua; manual vẫn được phép.
 
-Disk `pipeline-state` mount vào `/app/data`, cùng giá trị DATA_DIR. Giữ toàn bộ
-checkpoint crawl, manifest, journal upload, Markdown theo hash, payload, resource
-IDs và bằng chứng. Khi chạy trên Render, code từ chối DATA_DIR khác `/app/data`
-hoặc đường dẫn không phải mount point. Kiểm tra mount point không thay thế việc
-xác nhận disk thật trong Dashboard.
+Nếu đã tạo dịch vụ Render, tắt lịch và dừng writer đó trước khi seed. Gỡ file
+Render trong repo không xóa dịch vụ/disk đã tạo trên tài khoản Render hoặc dừng
+phí của chúng; phải xử lý dịch vụ đã tạo trong dashboard Render.
 
-- `scheduler-state.json`: ngày đã hoàn tất, slot dở, attempt, retry time và run ID.
-- `scheduled-runs/<run-id>.json`: giờ dự kiến/thực tế, kết quả supervisor, mã thoát
-  child và đường dẫn record CLI. Kết quả timeout/shutdown có mã supervisor riêng.
-- `runs/<run-id>.json`: lịch sử CLI, UTC, thời lượng, counters, tối đa 10 lỗi ứng
-  dụng gần nhất và Render service/instance/commit IDs nếu có.
-- `answers/`: response thật cùng native grounding và citation, giữ nguyên lịch sử.
+## 2. Tạo secrets và chuẩn bị state local
 
-Khóa `.scheduler.lock` giữ một supervisor, `.sync.lock` giữ một writer CLI/API/
-Shell. Không unlink lock để bỏ qua writer; nâng cấp phải dừng process dùng khóa
-sentinel cũ trước. Hash và journal upload hiện có vẫn quyết định skip/resume;
-không tự tạo lại kho hoặc xóa state khi retry.
+Trên repo: Settings → Secrets and variables → Actions → Secrets:
 
-Nếu remote store đã có tài liệu nhưng không có manifest thành công hoặc journal
-của kho đó, sync/upload dừng trước khi upload để yêu cầu khôi phục state đầy đủ.
-Chốt này không chứng minh một bản backup cũ khớp toàn bộ remote: nếu restore làm
-mất intent đã gửi, vẫn phải đối soát remote trước khi tiếp tục. Remote upload/xóa
-không là transaction nguyên tử, có thể tạm có hai phiên bản trước cleanup.
-
-Slot chỉ thành công khi CLI trả 0 và record trên disk xác nhận
-`counts.completed=true`. Lỗi/backlog retry sau 900 giây, không đẩy ngày thành
-công. Retry tiếp tục journal/cursor cũ; các lỗi cấu hình kéo dài cần người vận
-hành sửa hoặc tắt lịch. Chưa đặt giới hạn số lần retry tổng cộng.
-
-Sau restart, attempt dở được đối chiếu record CLI. Có bằng chứng thành công thì
-commit slot; thiếu bằng chứng giữ `outcome_unknown` và retry sau khoảng chờ,
-không bịa kết quả. Nếu tắt nhiều ngày, worker xử lý slot dở rồi slot đến hạn mới
-nhất; watermark nguồn bao phủ khoảng gián đoạn, không giả lập một run cho từng
-ngày đã bỏ lỡ. Lần bật đầu trước 07:00 thì chờ 07:00; bật sau 07:00 thì chạy slot
-hôm đó ngay. Manual CLI run không tự đánh dấu slot lịch thành công.
-
-Mỗi lượt bị giới hạn mặc định 6 giờ. Khi timeout hoặc Render gửi SIGTERM,
-supervisor chuyển SIGTERM xuống child, chờ tối đa 20 giây rồi kill. Journal và
-checkpoint vẫn dùng để resume; SIGKILL không bảo đảm có record kết thúc. Không
-đặt shutdown delay riêng vì Render không cho thay delay khi gắn disk.
-[Disk limitations](https://render.com/docs/disks#disk-limitations-and-considerations).
-
-## Biến môi trường và secrets
-
-| Biến | Giá trị / cách dùng |
+| Secret | Giá trị |
 | --- | --- |
-| API_KEY | Key Gemini nhập ở Environment của Render; Blueprint `sync: false`, không ghi giá trị vào Git/log |
-| VECTOR_STORE_ID | Kho `fileSearchStores/...` hiện tại sau khi migrate state; có thể trống nếu đã lưu trong ai-resources.json hoặc sẽ create-store rõ ràng |
-| DATA_DIR | `/app/data`, phải đúng mount disk |
-| SCHEDULE_ENABLED | `false` khi deploy lần đầu; `true` để kích hoạt sau khi state/kho sẵn sàng |
-| SCHEDULE_TIMEZONE | `Asia/Ho_Chi_Minh` |
-| SCHEDULE_AT | `07:00`, định dạng HH:MM |
-| SCHEDULE_RETRY_SECONDS | `900`, hợp lệ 60..86400 |
-| SCHEDULE_RUN_TIMEOUT_SECONDS | `21600`, hợp lệ 60..86400 |
-| AI_MODEL | Chỉ cho configure-assistant/ask; dùng cấu hình hiện có hoặc model được tài khoản hỗ trợ |
-| Các biến Python còn lại | Xem .env.example/.env.sample; không đổi website/locale/kho khi dùng lại cùng state |
+| `API_KEY` | Key Gemini đang dùng; không dùng key OpenAI |
+| `VECTOR_STORE_ID` | Tên kho Gemini `fileSearchStores/...` đang có state local |
+| `STATE_ENCRYPTION_KEY` | Fernet key tạo một lần ở bước dưới, giữ nguyên cho các lượt sau |
 
-PIPELINE_RUN_ID do supervisor cấp cho child để nối log và file bằng chứng;
-không tự đặt. Render service/instance/commit IDs được ghi theo allowlist, không
-serialize toàn bộ environment. API key thật và file `.env` vẫn được giữ local,
-không sửa hoặc đưa vào image. `sync: false` yêu cầu nhập lúc tạo Blueprint và
-cho phép giữ các chỉnh sửa Dashboard về sau.
-[Environment variables and secrets](https://render.com/docs/configure-environment-variables).
+ID `vs_...` trong cấu hình Render cũ thuộc OpenAI, không phải kho Gemini. Đọc ID
+thực tế trong `data/ai-resources.json`. Không đăng key/token vào chat hoặc commit.
 
-## Các bước triển khai tiếp theo — chưa thực hiện
+Để seed từ máy Windows, cần GitHub CLI (`gh`) đã đăng nhập đúng tài khoản với
+quyền đọc/ghi Contents của repo. Các lệnh này chỉ chuẩn bị/publish state, không
+scrape, không upload hoặc tạo kho Gemini. Dừng mọi CLI/API local đang ghi `data`
+trước khi làm; giữ nguyên cả payload và crawl checkpoint.
 
-1. Kết nối Render và cấp quyền cho repo GitHub
-   `phuocnguyen10051307/news_scraping`. Các thay đổi hiện ở workspace, chưa push;
-   Render không thấy code local cho đến khi commit/push nhánh được chọn. Chọn
-   workspace có billing cho worker và disk; không cần tạo dịch vụ AWS.
-2. Khi được yêu cầu kiểm tra/build/deploy riêng, dùng New → Blueprint từ repo và
-   file `render.yaml`. Điền API_KEY, VECTOR_STORE_ID và **SCHEDULE_ENABLED=false**.
-   Auto-deploy được đặt off. Tạo Blueprint vẫn build/launch worker lần đầu, nên
-   không thực hiện bước này trong đợt chỉ chỉnh sửa code hiện tại.
-3. Xác nhận disk 1 GiB ở `/app/data`. Trong lúc lịch tắt, chuyển **toàn bộ DATA_DIR
-   cũ** bằng SSH/SCP vào disk của instance đang chạy; dừng writer cũ trước khi
-   snapshot/copy. Không chuyển `.env`. Giữ cả file ẩn và đường dẫn payload.
-   Không chạy trên bản state sao chép chưa nhất quán.
-4. Dùng **Shell của worker đang chạy**, không dùng Render One-off Job để init,
-   sync hoặc hỏi trên disk. Build/pre-deploy/one-off không truy cập được disk
-   này. Nếu không dùng kho cũ, chọn kho mới rỗng và chạy `python main.py
-   create-store` rõ ràng. Không tự tạo thêm kho khi đã có state cần khôi phục.
-   [Shell access](https://render.com/docs/ssh), [Disk access](https://render.com/docs/disks).
-5. Khi được phép chạy nghiệm thu, dùng cùng Shell và cùng DATA_DIR:
+Chạy nhóm lệnh đầu tiên **một lần** để tạo key mã hóa, lưu bản local trong thư
+mục gitignored và tạo secret. Nếu file key đã có thì dùng lại, không ghi đè:
 
-   ```sh
-   python main.py sync
-   python main.py configure-assistant
-   python main.py ask "How do I add a YouTube video?"
-   ```
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-actions.txt
+gh auth login
+$env:GITHUB_REPOSITORY = 'phuocnguyen10051307/news_scraping'
+$env:GH_TOKEN = gh auth token
+$env:VECTOR_STORE_ID = (Get-Content -Raw -Encoding utf8 .\data\ai-resources.json | ConvertFrom-Json).vector_store_id
+New-Item -ItemType Directory -Force .\.actions-state | Out-Null
+if (!(Test-Path .\.actions-state\encryption-key.txt)) {
+    .\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())" | Set-Content -Encoding ascii .\.actions-state\encryption-key.txt
+}
+$env:STATE_ENCRYPTION_KEY = (Get-Content -Raw .\.actions-state\encryption-key.txt).Trim()
+$env:STATE_ENCRYPTION_KEY | gh secret set STATE_ENCRYPTION_KEY
+$env:VECTOR_STORE_ID | gh secret set VECTOR_STORE_ID
+.\.venv\Scripts\python.exe scripts/actions_state.py seed --data-dir .\data
+Remove-Item Env:GH_TOKEN
+Remove-Item Env:STATE_ENCRYPTION_KEY
+```
 
-   Lưu response/counters/run IDs thật. Nếu sync còn backlog/lỗi thì xử lý và
-   resume trước khi gọi bước assistant. Các lệnh trên là hướng dẫn chưa chạy.
-6. Đặt SCHEDULE_ENABLED=true và Save and deploy để kích hoạt. Việc đổi env có
-   hiệu lực sau deploy; worker đọc cấu hình lúc khởi động. Quan sát một slot
-   thật 07:00 để nghiệm thu, không lấy manual run làm bằng chứng lịch tự động.
-   Muốn dừng xử lý, đặt false và deploy lại; SIGTERM sẽ ngắt child nếu đang chạy.
+Kiểm tra từng lệnh thành công trước khi chạy lệnh kế tiếp. Giữ bản key local
+an toàn; GitHub không cho đọc ngược secret. Khi chạy lại, dùng key cũ, không đổi
+secret trong khi checkpoint còn mã hóa bằng key cũ. Điền `API_KEY` trực tiếp ở
+GitHub. Script không đọc/copy `.env` hoặc key Gemini vào snapshot.
 
-Nếu đổi giờ/timezone khi đã có scheduler-state, code dừng vì scope không khớp;
-phải tắt worker và review checkpoint lịch trước khi chuyển cấu hình. Giữ nguyên
-manifest/journal/crawl-state khi đổi lịch, không xóa toàn bộ DATA_DIR.
+Script tạo nhánh `pipeline-state` từ nhánh mặc định và chỉ commit checkpoint
+đã mã hóa tại `.pipeline/checkpoint.json`. Seed từ chối ghi đè checkpoint đã có.
+Không bật lịch nếu seed thất bại. Nếu repo có rule cấm tạo nhánh hoặc ghi trực
+tiếp lên nhánh state, cho phép bot ghi riêng nhánh đó, giữ bảo vệ `main`.
 
-## Logs, bằng chứng và giới hạn
+Chưa có local state thì phải tạo kho Gemini/local resources theo hướng dẫn
+local trước. Workflow không tự tạo store mới hoặc tự xóa dữ liệu cũ để chạy được.
 
-Render Logs nhận stdout/stderr JSON UTC của worker và CLI, có run ID chung cho
-mỗi attempt. Filter theo run ID hoặc các event `scheduled_run_started`,
-`pipeline_summary`, `upload_summary`, `run_finished`, `scheduled_run_finished`.
-Worker đang live không đồng nghĩa sync thành công; xem cả checkpoint lịch và
-run records. Các lỗi build/platform trước khi Python khởi động cần xem Deploys/
-Events của Render. Log Dashboard có retention theo plan; export bằng chứng cần
-thiết trước khi hết hạn. [Render logging](https://render.com/docs/logging).
+## 3. Chạy manual và bật lịch
 
-Run/answer records không tự hết hạn; theo dõi dung lượng disk và tăng/archival
-trước khi đầy. Backup disk không là bằng chứng remote Gemini đồng bộ cùng mốc;
-restore cần đối soát journal và remote. Không có alarm/email/missing-run monitor
-ngoài platform trong Blueprint này; cần theo dõi Logs/Events/checkpoint khi vận
-hành. Chưa kiểm tra restore, timeout, restart hoặc retry bằng execution.
+1. Settings → Actions → General: cho phép GitHub Actions và các action chính
+   thức `actions/checkout`, `actions/setup-python`. Workflow yêu cầu Contents
+   write để lưu state; chính sách tổ chức cũng phải cho phép quyền đó.
+2. Actions → **Daily article sync** → Run workflow → chọn nhánh mặc định.
+3. Xem bước restore, sync, save. Lượt đầu chưa thể xem là thành công nếu bước
+   save checkpoint lỗi, dù upload đã xong. Summary có run ID, counters và link log.
+4. CLI trả 1 khi còn backlog/lỗi. Nếu checkpoint lưu thành công và phase ready,
+   chạy lại manual để tiếp tục cùng journal/cursor, không tạo kho hoặc xóa state.
+5. Khi manual hoàn tất, tạo repository variable (tab Variables)
+   **`DAILY_SYNC_ENABLED=true`**. Bỏ biến hoặc đặt `false` để tắt những lịch sau.
+   Tắt biến không ngắt run đang hoạt động; nên chờ run đó lưu state xong.
+6. Quan sát một lượt có event **schedule** thật để chứng minh daily job. Manual
+   run không chứng minh trigger lịch. Lưu URL run, UTC, SHA commit và run ID.
 
-Không có web URL công khai cho Background Worker. Link bàn giao sẽ là trang
-service, deploy và logs trong Dashboard sau khi tạo thật, kèm run ID, commit SHA,
-deploy ID và đường dẫn evidence trên disk. Không dựng URL/run ID giả.
+[Workflow và logs](https://github.com/phuocnguyen10051307/news_scraping/actions/workflows/daily-sync.yml).
+GitHub có thể delay/bỏ lịch khi đông tải; schedule chỉ trên default branch và
+repo public không hoạt động 60 ngày sẽ bị tự tắt. Không cam kết đúng phút hoặc
+catch-up mọi ngày bị lỡ; watermark tiếp tục từ cửa sổ đã hoàn tất gần nhất.
+[Scheduled workflow limits](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
-## Phần đang bị chặn
+## State và lỗi giữa các lượt
 
-Chưa xác nhận kết nối Render/workspace, quyền GitHub của Render hoặc billing.
-Chưa push code, tạo service/disk, migrate state, bật lịch hay có run cloud.
-Lượt hiện tại chỉ review tĩnh và chỉnh sửa; build/launch/tests/UI chờ yêu cầu
-riêng theo AGENTS.md. Không cần gửi API key hoặc token vào chat.
+`scripts/actions_state.py` dùng Fernet từ thư viện cryptography. Chỉ snapshot
+các JSON nghiệp vụ đã liệt kê và Markdown/payload/answer/run records; loại
+`.env`, log thô, lock và symlink. Snapshot nén giới hạn 8 MiB (file nghiệp vụ
+cộng tối đa 20 MiB), phù hợp bài nhỏ, không thay object storage cho hệ thống lớn.
+Khóa phải giữ bí mật ngay cả khi repo public; Contents nhánh state chỉ có
+ciphertext. Thời điểm và lịch sử commit vẫn công khai.
+[Fernet](https://cryptography.io/en/latest/fernet/).
+
+Luồng mỗi run:
+
+1. Tải checkpoint, xác thực/giải mã, kiểm tra repo và store, phục hồi DATA_DIR
+   mới. Không có snapshot thì dừng, không tự bắt đầu với state rỗng.
+2. Commit phase `running` trước khi gọi CLI. SHA file là điều kiện cập nhật để
+   chặn ghi đè snapshot đã thay đổi. GitHub concurrency giữ một workflow writer.
+3. CLI có tối đa 20 phút; timeout gửi SIGTERM, chờ 30 giây rồi kill. Job tối đa
+   30 phút để dành thời gian lưu state. Không tự retry liên tục để tránh tăng usage.
+4. Nếu CLI kết thúc bình thường (kể cả trả lỗi), step save vẫn lưu journal/cursor
+   hiện tại và đặt phase `ready`. CLI run record được giữ trong snapshot, log và
+   summary có counters. Không suy ra zero nếu lỗi sớm chưa có counters.
+5. Cancel, runner mất, job hết timeout hoặc save lỗi có thể để lại `running`.
+   Nếu không có final CLI record, save đặt `blocked`. Lượt sau từ chối upload.
+
+Remote upload và commit GitHub không phải transaction nguyên tử. Snapshot trước
+lượt không chứa mọi intent phát sinh sau đó nếu runner bị mất; **không hứa
+exactly-once**. Chốt `running/blocked` ngăn tự động dùng backup cũ để upload trùng.
+Không dùng local/Render writer đồng thời với Actions; khóa local không khóa được
+hai máy. Không xóa nhánh state để sửa lỗi. Không tự rerun job cũ sau khi đã có
+lượt mới chạy; dùng Run workflow trên code mặc định hiện tại.
+
+### Khôi phục sau gián đoạn
+
+Tắt `DAILY_SYNC_ENABLED`. Nạp lại `GH_TOKEN`, `GITHUB_REPOSITORY` và key mã hóa
+cũ vào môi trường local, rồi tải vào thư mục mới, không ghi đè `data` hiện có:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/actions_state.py download --data-dir .\evidence\recovery-data
+```
+
+Lệnh in phase và checkpoint SHA; không gọi Gemini. Nếu phase running/blocked,
+đối soát remote documents/operations với manifest/journal và log run bị ngắt
+trước khi sync. Giữ backup các bản local, không suy ra remote bằng 30 records cũ.
+Sau khi đã phục hồi DATA_DIR đầy đủ, nhất quán với remote và đúng kho, publish
+bằng SHA vừa đọc để tránh đè một bản mới hơn:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/actions_state.py seed --data-dir .\evidence\reconciled-data --replace-sha CHECKPOINT_SHA_DA_DOI_SOAT
+```
+
+Đây là bước khôi phục thủ công sau đối soát, không chạy tự động. Mất key thì
+không thể giải mã; cần bản key/state backup. Branch history giữ snapshot cũ,
+nhưng không restore bản cũ rồi sync mà chưa đối soát remote.
+
+## Bằng chứng cần nộp
+
+- Một URL scheduled run thật với counters added/updated/skipped và exit 0.
+- Lượt chạy tiếp dùng lại remote IDs, giữ watermark/journal khi lỗi/backlog.
+- Run/commit SHA, UTC, pipeline run ID; copy log cần thiết trước khi hết retention.
+- Screenshot assistant trả lời câu YouTube có citation, thực hiện riêng theo đề.
+
+Hiện mới viết cấu hình/helper/tài liệu. Chưa push, seed remote, thêm secrets,
+bật lịch hoặc chạy xác minh. Không tạo link run/ID/screenshot giả.

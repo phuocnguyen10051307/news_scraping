@@ -132,6 +132,9 @@ def main() -> int:
             "render": {key: os.environ[key] for key in (
                 "RENDER_SERVICE_ID", "RENDER_INSTANCE_ID", "RENDER_GIT_COMMIT",
             ) if key in os.environ},
+            "github": {key: os.environ[key] for key in (
+                "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_SHA",
+            ) if key in os.environ},
         }
         previous_handler = signal.signal(signal.SIGTERM, _terminate)
         logger.info("Run started", extra={"event": "run_started", "command": command})

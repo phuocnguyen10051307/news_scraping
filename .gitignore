@@ -37,6 +37,7 @@ data/sync-payloads/
 *.log
 
 # Exported operational evidence stays local; documentation templates are tracked.
+.actions-state/
 evidence/
 !docs/evidence/
 !docs/evidence/**

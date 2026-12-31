@@ -1,27 +1,24 @@
-# Trạng thái bàn giao sau chuyển Render
+﻿# Trạng thái bàn giao sau chuyển GitHub Actions
 
-Ngày review theo workspace: 2026-12-31. Chỉ đọc tĩnh code, README, state local và
-tài liệu nhà cung cấp trước khi chỉnh sửa. Không có timestamp execution/run ID
-mới vì chưa chạy. Không tìm thấy AGENTS.md vật lý trong repo; áp dụng AGENTS.md
-người dùng cung cấp trong hội thoại: không tự tests/launch/UI sau sửa.
+Review theo workspace: 2026-12-31. Lượt này chỉ đọc và chỉnh sửa. Không có run
+cloud mới hoặc execution timestamp vì chưa thực thi. Áp dụng AGENTS.md người
+dùng cung cấp: không tests, build, launch/UI/workflow sau sửa.
 
 | Hạng mục | Trạng thái thực tế |
 | --- | --- |
-| AWS | Cấu hình trước đã gỡ; không triển khai tài nguyên AWS trong các lượt làm này |
-| Render Blueprint | Đã viết render.yaml cho worker một instance, Singapore, disk /app/data; chưa validate/build/deploy |
-| Lịch 07:00 Asia/Ho_Chi_Minh | Đã viết supervisor/checkpoint/retry; mặc định disabled, chưa kích hoạt/chạy |
-| State | Giữ nguyên kiến trúc manifest/journal/payload; thêm chốt chặn remote có tài liệu mà thiếu state tương ứng; chưa migrate/kiểm chứng |
-| Logs/evidence | JSON UTC/run ID; thêm run records và scheduled-run records trên disk; chưa có record chạy mới |
-| Kết nối Render | Chưa được xác nhận; chưa có workspace/service/deploy/disk IDs |
-| Source deploy | Code ở workspace, chưa push; Render cần quyền repo GitHub được chọn |
-| Gemini local state | Đọc thấy 30 manifest records và 0 pending records; không xác minh remote hoặc credentials |
-| Response cũ | Có câu hỏi YouTube, finish_reason STOP và URL OptiSigns; thiếu grounding_verified/run ID/timestamp nên không dùng như bằng chứng mới |
-| Mẫu câu trả lời | Bản biên soạn [có nguồn thật](../sample-answer.md), chưa phải response Render |
-| Deployment/log links, run gần nhất | Chưa có |
-| Screenshot mới | Chưa mở UI/chụp ảnh |
-| Tests/build/pipeline | Chưa thực hiện; chờ yêu cầu kiểm tra riêng |
+| Phương án cloud | Chuyển từ Render trả phí sang GitHub Actions, runner Ubuntu tiêu chuẩn |
+| Render | Gỡ render.yaml; chưa thao tác tài khoản, không khẳng định dịch vụ/disk ngoài repo đã xóa |
+| Daily workflow | Đã viết lịch 07:30 Asia/Ho_Chi_Minh và manual trigger; schedule cần DAILY_SYNC_ENABLED=true |
+| Persistence | Đã viết snapshot Fernet trên pipeline-state, marker trước sync và chặn outcome chưa biết; chưa chạy |
+| Local state | Giữ nguyên data và Gemini store; chưa upload snapshot hoặc xác minh remote |
+| Secrets/quyền | Chưa tạo secrets/variables; chưa kiểm tra Contents write/rules của repo |
+| Source | Thay đổi Actions ở workspace, chưa commit/push trong lượt này |
+| Cloud logs | Link trang workflow trong README, chưa có URL một lượt chạy thật |
+| Tests/build/pipeline | Chưa thực hiện theo AGENTS.md |
+| Screenshot assistant | Chưa có ảnh nghiệm thu mới; mẫu câu trả lời là bản biên soạn |
+| Chi phí | Runner public tiêu chuẩn miễn phí theo GitHub; private tùy quota; Gemini tách riêng |
 
-Các vấn đề và mức độ phù hợp theo mục tiêu được ghi trong
-[implementation-review.md](../implementation-review.md). Không báo lỗi đã được
-reproduce/fix qua execution khi mới đọc code. Xem [runbook](../cloud-deployment.md),
-[kế hoạch nghiệm thu](../acceptance-plan.md) và [mẫu biên bản](record-template.json).
+Xem [runbook](../cloud-deployment.md), [nghiệm thu](../acceptance-plan.md),
+[biên bản mẫu](record-template.json). Chưa ghi nhận đạt điểm hoặc end-to-end.
+Review Render ở [implementation-review.md](../implementation-review.md) là
+lịch sử, không phải báo cáo vận hành phương án mới.

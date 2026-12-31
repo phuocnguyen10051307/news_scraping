@@ -1,4 +1,8 @@
 .git
+.github
+.actions-state
+scripts
+requirements-actions.txt
 .env
 .env.*
 !.env.sample

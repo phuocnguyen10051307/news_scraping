@@ -254,7 +254,16 @@ chưa có summary thì không suy diễn số bài bằng 0. SIGTERM trả 143 v
 context; SIGKILL không bảo đảm có log kết thúc, cần xem Deploys/Events của Render
 và các record còn dở trong `runs/`, `scheduled-runs/`.
 
-## Worker Render riêng
+## Daily job GitHub Actions
+
+Cloud hiện dùng `.github/workflows/daily-sync.yml`, gọi CLI một lượt lúc 07:30
+giờ Việt Nam, hoặc manual từ Actions. Trước khi bật repository variable
+`DAILY_SYNC_ENABLED=true`, tạo ba secrets và seed snapshot mã hóa từ DATA_DIR
+local theo [runbook](cloud-deployment.md). State lưu trên nhánh `pipeline-state`,
+không phải cache/artifact. Không chạy local song song sau khi bàn giao store cho
+Actions. Chưa kích hoạt/chạy workflow trong lượt sửa này.
+
+## Supervisor cũ (không dùng trong GitHub Actions)
 
 `python -m src.entrypoints.scheduler` chạy lâu dài, gọi cùng CLI lúc 07:00
 Asia/Ho_Chi_Minh. Chỉ dùng khi đã có yêu cầu launch; không tự bật trong CLI/API.
